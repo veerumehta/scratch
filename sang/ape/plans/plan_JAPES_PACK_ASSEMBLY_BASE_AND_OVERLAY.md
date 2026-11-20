@@ -2,7 +2,7 @@
 
 Author: Virendra Mehta
 
-Written 2026-11-09 by opus-xrepo. Sources: the user's direction (below), `sonnet-packs`' read-only comparison (`docs/status/note_pulte_revolution_jtbd_comparison_2026-11-09.md`), and a read of the 2.7.1 tree (`jazzx_sdk/pack/blueprint.py`, `blueprint_chain.py`, `manifest_loader.py`, `fabric/canonical/policy.py`) and of jaci's Pulte pack (`/Users/sangit/src/jaci/config/`). Plan only: nothing built, no spend, no loan data opened. `[V]` checked in code or a file, `[U]` not verified.
+Written 2026-11-09 by opus-xrepo. Sources: the user's direction (below), `sonnet-packs`' read-only comparison (`docs/status/revolution/note_pulte_revolution_jtbd_comparison_2026-11-09.md`), and a read of the 2.7.1 tree (`jazzx_sdk/pack/blueprint.py`, `blueprint_chain.py`, `manifest_loader.py`, `fabric/canonical/policy.py`) and of jaci's Pulte pack (`/Users/sangit/src/jaci/config/`). Plan only: nothing built, no spend, no loan data opened. `[V]` checked in code or a file, `[U]` not verified.
 
 ## Status and modifications
 

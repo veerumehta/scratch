@@ -53,7 +53,7 @@ other sessions commit in the same trees, and a staged file can be swept into the
   Sources: `kernel-lab/codec-suite/workflows/customers/{pulte,revolution}/jtbds.json` (read-only; never edit kernel-lab).
 - **Revolution pack (jaci, not mine to edit):** sonnet-jaci holds it as `config/packs/revolution_home_mortgage_policy` on local branch `revolution-pack`, commit `78d83aa`
   (identical to my rebuild with fixes A and C). 183 base rules, 401 overlay rules, 17 policies, lint 685 findings of three kinds. Field coverage 40 fully mapped, 8 partly
-  (filter on `borrower_type`, no entity holds it), 135 with no read named. Source-data issues for the job-set owner: `docs/status/note_revolution_v67_source_issues_2026-11-10.md`
+  (filter on `borrower_type`, no entity holds it), 135 with no read named. Source-data issues for the job-set owner: `docs/status/revolution/note_revolution_v67_source_issues_2026-11-10.md`
   (five issues, 42 FHA overlays whose outcomes are prose, boolean-keyed metrics: Revolution 7, Pulte 6). Related notes in `docs/status/`: `note_revolution_pack_r1_r2_2026-11-09.md`,
   `note_revolution_unparsed_outcomes_and_boolean_metrics_2026-11-10.md`, `note_pulte_revolution_jtbd_comparison_2026-11-09.md`.
 - **Plato vocabulary-growth demo pack, slice V2 (japes-v27, branch `v2.7.2`, unpushed):** `plato/data/seed_packs/mortgage_vocabulary_demo/` (pack id `mortgage-vocabulary-demo`

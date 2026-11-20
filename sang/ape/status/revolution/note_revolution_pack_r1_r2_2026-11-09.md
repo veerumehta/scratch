@@ -5,9 +5,8 @@ and nothing was committed: the SDK's existing importer did the work, so no SDK c
 `sonnet-jaci` to place (path below).
 
 ## What was built
-
-`/private/tmp/claude-506/-Users-sangit-src-japes/be664afe-a0b9-40b7-9e47-7e92d6062643/scratchpad/out/revolution_home_mortgage_policy/`
-(7.7 MB; the folder lives in this session's scratch directory, so copy it before the session ends). Scripts that produced it, beside it:
+`sang/ape/local/revolution/packs/revolution_home_mortgage_policy/` (R1 only, rebuilt 2026-11-20 by `scripts/local/revolution/build_revolution_pack.py`;
+about 7.5 MB, not committed, rebuild it rather than copying it). The R2 files (catalog, field coverage) are not rebuilt; their figures below stand as recorded.
 `build_pack.py` (R1), `r2.py` and `res.py` (R2).
 
 R1 and R2 in one folder: 17 policy files, `pack_manifest.yaml` (pack id `revolution-home-mortgage-policy`, 0.1.0, draft, `catalog:` set),
