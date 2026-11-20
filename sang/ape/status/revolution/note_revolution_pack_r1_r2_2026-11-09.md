@@ -7,10 +7,7 @@ and nothing was committed: the SDK's existing importer did the work, so no SDK c
 ## What was built
 `sang/ape/local/revolution/packs/revolution_home_mortgage_policy/` (R1 only, rebuilt 2026-11-20 by `scripts/local/revolution/build_revolution_pack.py`;
 about 7.5 MB, not committed, rebuild it rather than copying it). The R2 files (catalog, field coverage) are not rebuilt; their figures below stand as recorded.
-`build_pack.py` (R1), `r2.py` and `res.py` (R2).
-
-R1 and R2 in one folder: 17 policy files, `pack_manifest.yaml` (pack id `revolution-home-mortgage-policy`, 0.1.0, draft, `catalog:` set),
-`jtbd_template.yaml`, `catalog.schema.json`, `coverage/field_coverage.yaml`, `coverage/shared_with_pulte_jobs.yaml`, `README.md`.
+The rebuilt folder holds 17 policy files and `pack_manifest.yaml` (pack id `revolution-home-mortgage-policy`, 0.1.0, draft). The R2 files (`jtbd_template.yaml`, `catalog.schema.json`, `coverage/field_coverage.yaml`, `coverage/shared_with_pulte_jobs.yaml`, `README.md`) were in the first build only; their scripts (`r2.py`, `res.py`) are gone and the figures below stand as recorded.
 
 ## R1: Revolution v6.7 imports directly
 
