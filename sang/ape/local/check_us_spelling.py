@@ -11,7 +11,7 @@ leave the machine, mechanically:
   * the commit messages in the range.
 
 Only what the push adds is checked: words that were already in the tree stay until someone touches
-them. Lockfiles, model data and URLs are skipped.
+them. Lockfiles, model data, URLs and the JavaScript client's generated spec and types are skipped.
 
 The check is a word list, not a dictionary: `-ise` is not a suffix to ban (promise, exercise,
 otherwise), so the verbs that take `-ize` in US English are listed by stem, and the other
@@ -46,6 +46,8 @@ EXCLUDE_PATHSPECS = (
     ":(exclude)*.lock",
     ":(exclude)poetry.lock",
     ":(exclude)*package-lock.json",
+    ":(exclude)js/plato-client/openapi/plato.openapi.json",
+    ":(exclude)js/plato-client/src/generated",
     ":(exclude)*model_data.json",
     ":(exclude)*.svg",
     ":(exclude)common",
