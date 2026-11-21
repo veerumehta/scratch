@@ -167,6 +167,17 @@ def code(http: httpx.Client) -> None:
     _log("code", job_runs=state["job_runs"])
 
 
+def merge_runs(http: httpx.Client, runs: list[str]) -> None:
+    """Approve and merge the code of finished job runs given as POLICY=RUN_ID (the resume after a failed merge)."""
+    pairs = dict(item.split("=", 1) for item in runs)
+    for run_id in pairs.values():
+        _wait(http, run_id)
+    state = _state()
+    state["code_merged"] = _approve_and_merge(http, "python", {p: [r] for p, r in pairs.items()})
+    _save(state)
+    _log("merge-runs", runs=pairs)
+
+
 def retry_failed(http: httpx.Client) -> None:
     """Re-run the code writer on only the jobs whose first run failed, merge what succeeds, and log it."""
     state = _state()
@@ -223,9 +234,12 @@ def coverage(http: httpx.Client) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("phase", choices=("copy", "seed", "merge-jobs", "code", "retry-failed", "align", "coverage"))
+    parser.add_argument("phase", choices=("copy", "seed", "merge-jobs", "code", "retry-failed", "align", "coverage", "merge-runs"))
+    parser.add_argument("--run", action="append", default=[], help="merge-runs: POLICY=RUN_ID, once per policy")
     args = parser.parse_args()
     with httpx.Client(timeout=TIMEOUT_SECONDS, headers=HEAD) as http:
+        if args.phase == "merge-runs":
+            return merge_runs(http, args.run)
         {"copy": copy, "seed": seed, "merge-jobs": merge_jobs, "code": code, "retry-failed": retry_failed, "align": align,
          "coverage": coverage}[args.phase](http)
 
