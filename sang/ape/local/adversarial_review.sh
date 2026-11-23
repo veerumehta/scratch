@@ -85,6 +85,13 @@ if ! git rev-parse --verify -q "$upstream" >/dev/null; then
     upstream="HEAD~1"
 fi
 
+# `REVIEW_EXCLUDE`: space-separated paths (files or directories) left out of the diff, the line count
+# and the slices. For generated output (a client spec, a lockfile) that no reviewer can judge and that
+# would take whole slices. The files stay in the tree; only their diff is dropped. Empty by default.
+xspec=()
+for excluded in ${REVIEW_EXCLUDE:-}; do xspec+=(":(exclude)$excluded"); done
+[[ "${#xspec[@]}" -gt 0 ]] && echo "  excluding from the diff: ${REVIEW_EXCLUDE}"
+
 # Resolved once, here. Everything downstream -- the diff, the transcript header, the baseline the
 # next round reads -- has to name the same commit, and `HEAD` does not stand still: this loop
 # commits and amends while a review is running, so a later `git rev-parse HEAD` answers about a
@@ -186,7 +193,7 @@ fi
 
 diff_file="$run.diff"
 if [[ -n "$prior_head" ]]; then
-    git diff "$prior_head" "$reviewed_head" > "$diff_file" 2>/dev/null || : > "$diff_file"
+    git diff "$prior_head" "$reviewed_head" -- . ${xspec[@]+"${xspec[@]}"} > "$diff_file" 2>/dev/null || : > "$diff_file"
     if [[ ! -s "$diff_file" ]]; then
         echo "  ok  nothing changed since the last review ($(basename "${prior_transcript:-none}"))"
         exit 0
@@ -197,7 +204,7 @@ if [[ -n "$prior_head" ]]; then
     # is, so a "delta" bigger than the whole branch is two unrelated changes held against each
     # other. Prefer the full range, which is at least true.
     narrow_lines=$(wc -l < "$diff_file" | tr -d ' ')
-    full_lines=$(git diff "$upstream...$reviewed_head" 2>/dev/null | wc -l | tr -d ' ')
+    full_lines=$(git diff "$upstream...$reviewed_head" -- . ${xspec[@]+"${xspec[@]}"} 2>/dev/null | wc -l | tr -d ' ')
     if [[ "$narrow_lines" -gt "$full_lines" ]]; then
         echo "  --  state names $(git rev-parse --short "$prior_head"), whose delta against HEAD" \
              "($narrow_lines lines) is larger than the whole branch ($full_lines); it is not a"
@@ -214,7 +221,7 @@ else
     base="$upstream..."
     range_label="$upstream...HEAD"
     diff_range="$upstream...$reviewed_head"
-    git diff $diff_range > "$diff_file" 2>/dev/null || : > "$diff_file"
+    git diff $diff_range -- . ${xspec[@]+"${xspec[@]}"} > "$diff_file" 2>/dev/null || : > "$diff_file"
 fi
 lines=$(wc -l < "$diff_file" | tr -d ' ')
 
@@ -696,7 +703,7 @@ while IFS= read -r path; do
     fi
     cat "$file_diff" >> "$slice_dir/$slice.diff"
     slice_lines=$((slice_lines + n))
-done < <(git diff --name-only $diff_range)
+done < <(git diff --name-only $diff_range -- . ${xspec[@]+"${xspec[@]}"})
 rm -f "$slice_dir/.one.diff"
 
 total=$slice
