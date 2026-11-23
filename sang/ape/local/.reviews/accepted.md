@@ -83,3 +83,13 @@ jazzx_sdk/runs/chat.py :: abandoned-write-window
 # settled in 2.7.6 as one contract change across the 18 methods, with `tests/clients/test_kh_refused_request_is_not_data.py`.
 # Blast radius: callers of the older reads (`fabric.entities`, `fabric.collections`, jaci) on a request the Hub refuses.
 jazzx_sdk/clients/knowledge_hub_client.py :: refused-read-reads-as-absent
+
+# rules-lib-namespace-covers-helpers-only (NOTE, low), 2026-11-23, v2.7.6 whole-range review.
+# The registry's `rules_lib` namespace lists the helpers of core/helpers.py only; the lending and coerce functions that
+# generate_lib also delivers into `rules_lib` are registered in the `core` namespace, with their goldens and unknown policy.
+# Kept: a name is unique across namespaces, so listing them twice is refused, and moving them is its own change to every entry's
+# namespace. What a rule may import is `rules.api.helper_manifest` (the delivered file), which does list them, and
+# `tests/std/test_generated_rules_lib.py` holds the delivered cases to their goldens. Blast radius checked: the only caller that
+# passes a namespace to `render_api` is the calculator tool, with `dsl`; nothing queries the `rules_lib` namespace, and the code
+# prompt's helper list comes from `helper_manifest`.
+jazzx_sdk/std/registry.py :: rules-lib-namespace-covers-helpers-only
