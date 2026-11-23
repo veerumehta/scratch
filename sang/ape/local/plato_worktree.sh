@@ -10,6 +10,12 @@
 #   plato_worktree.sh restart [<rev>]  stop, pin, start
 #   plato_worktree.sh status        the worktree's commit and the server's health
 #
+# Stopping or moving a running server kills the extraction runs it holds, so `stop`, `pin` and `restart` refuse (exit 3)
+# while any extraction run is active (running with a heartbeat in the last STALE_SECONDS), and when the table cannot be
+# read. `--dry-run` runs the check and says what would happen without touching anything. The override is
+# `--override-active-runs=<run ids as listed, comma-separated>`: it names the runs it overrides, so it cannot be a default,
+# and it is for the user to type.
+#
 # State that must survive a re-pin lives in the main checkout and is named absolutely: the env file,
 # pack blobs and cache, and documents. The database is Postgres, named by the env file.
 set -euo pipefail
@@ -24,7 +30,41 @@ HEALTH_WAIT_SECONDS=60
 # `restart`, silently before it could start anything.
 listener() { lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | head -1 || true; }
 
+# A run with no heartbeat this long counts as stopped (EXTRACTION_STALE_SECONDS in jazzx_sdk/server/policy_extract_runs.py).
+STALE_SECONDS=300
+PSQL="$(command -v psql || echo /opt/homebrew/bin/psql)"
+REFUSED=3
+
+# "<run id> <pack id>" for each extraction run that is active, one per line. Non-zero when the table cannot be read: a guard
+# that cannot see the runs must not let a restart through.
+active_runs() {
+  local url re
+  url="$(grep -m1 '^DB_ASYNC_CONNECTION_STR=' "$MAIN/.env" | cut -d= -f2-)"
+  re='^postgresql(\+asyncpg)?://([^:/@]+):([^@]*)@([^:/]+):([0-9]+)/([^?]+)'
+  [[ "$url" =~ $re ]] || { echo "cannot read the database address from $MAIN/.env" >&2; return 1; }
+  PGPASSWORD="${BASH_REMATCH[3]}" "$PSQL" -h "${BASH_REMATCH[4]}" -p "${BASH_REMATCH[5]}" -U "${BASH_REMATCH[2]}" \
+    -d "${BASH_REMATCH[6]}" -At -c "select run_id || ' ' || pack_id from japes_policy_extraction_run where status = 'running' and heartbeat_at > now() - interval '$STALE_SECONDS seconds' order by started_at"
+}
+
+# Exits $REFUSED, before anything is touched, when a server is up and an extraction run is active (or cannot be ruled out).
+guard_runs() {
+  [ -z "$(listener)" ] && return 0
+  local runs ids
+  runs="$(active_runs)" || { echo "refusing: cannot tell whether an extraction run is active" >&2; exit "$REFUSED"; }
+  [ -z "$runs" ] && return 0
+  ids="$(printf '%s\n' "$runs" | cut -d' ' -f1 | paste -sd, -)"
+  if [ "$OVERRIDE_RUNS" = "$ids" ]; then
+    echo "OVERRIDE: the user chose to kill these active runs: $ids" >&2
+    return 0
+  fi
+  echo "refusing: extraction runs are active, and stopping the server kills them:" >&2
+  printf '%s\n' "$runs" | sed 's/^/  /' >&2
+  echo "wait for them to end; the user can override by typing --override-active-runs=<the run ids above, comma-separated>" >&2
+  exit "$REFUSED"
+}
+
 pin() {
+  guard_runs
   local rev="${1:-$(git -C "$MAIN" rev-parse HEAD)}"
   if [ ! -d "$WT" ]; then
     git -C "$MAIN" worktree add --detach "$WT" "$rev"
@@ -67,6 +107,8 @@ start() {
 stop() {
   local pid; pid="$(listener)"
   [ -z "$pid" ] && { echo "nothing on :$PORT"; return; }
+  guard_runs
+  [ "$DRY_RUN" = 1 ] && { echo "dry run: would stop pid $pid"; return; }
   kill "$pid"
   for _ in $(seq "$HEALTH_WAIT_SECONDS"); do [ -z "$(listener)" ] && { echo "stopped $pid"; return; }; sleep 1; done
   echo "pid $pid still listening" >&2
@@ -83,11 +125,23 @@ status() {
   fi
 }
 
+DRY_RUN=0
+OVERRIDE_RUNS=""
+ARGS=()
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY_RUN=1 ;;
+    --override-active-runs=*) OVERRIDE_RUNS="${arg#*=}" ;;
+    *) ARGS+=("$arg") ;;
+  esac
+done
+set -- ${ARGS[@]+"${ARGS[@]}"}
+
 case "${1:-status}" in
-  pin) pin "${2:-}" ;;
-  start) start ;;
+  pin) guard_runs; [ "$DRY_RUN" = 1 ] && { echo "dry run: would pin ${2:-HEAD}"; exit 0; }; pin "${2:-}" ;;
+  start) [ "$DRY_RUN" = 1 ] && { echo "dry run: would start"; exit 0; }; start ;;
   stop) stop ;;
-  restart) stop; pin "${2:-}"; start ;;
+  restart) stop; [ "$DRY_RUN" = 1 ] && { echo "dry run: would pin ${2:-HEAD} and start"; exit 0; }; pin "${2:-}"; start ;;
   status) status ;;
-  *) echo "usage: $0 pin [rev] | start | stop | restart [rev] | status" >&2; exit 2 ;;
+  *) echo "usage: $0 pin [rev] | start | stop | restart [rev] | status   (--dry-run, --override-active-runs=<ids>)" >&2; exit 2 ;;
 esac
