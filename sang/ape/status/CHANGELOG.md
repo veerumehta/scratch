@@ -15147,3 +15147,10 @@ interleaving is how that shows.*
 ### 2.7.7: `qa` tier (+55 / -12 lines, 5 files)
 
 - `JAPES_ENVIRONMENT=qa` is a named deployed tier ranked between `dev-daily` and `staging`; relaxed by default, strict only when asked for, never inferred (an unnamed container is still `dev-daily`). The unnamed-tier message and the Posture table list it. Tests: `tests/config/test_qa_tier.py`.
+
+### 2.7.7: one missing-extra message, complete extras list (+120 / -40 lines, 17 files)
+
+- `jazzx_sdk/config/extras.py`: `install_hint`, `missing_extra_message(purpose, extra)` and `require(module, purpose, extra)`. A missing optional library now raises "<purpose> needs the '<extra>' extra: pip install 'japes[<extra>]'" at the server runtime, Anthropic agents, MLflow tracer, reporter and trace hooks, Azure Document Intelligence, workbook, .docx, .pptx, .xlsx and PDF readers, Gemini provider and Plato's local formal execution. The documents readers' `require` binds the helper to the `documents` extra.
+- Gemini and the MLflow reporter named a package or a wrong distribution (`jazzx_sdk[mlflow]`); they now name the real extra. README lists all 15 extras with what each brings.
+- Left as they are: `llm/__init__` and `agent_hooks` placeholders (they name an SDK package for openai-agents, which is a core dependency, not an extra), telemetry and templating (log and degrade by design), the document processor registry (warns and registers what it can), `httpx` in `tools/documents/local.py` (a core dependency).
+- Tests: `tests/config/test_extras.py` (wording, cause kept, every extra a call site names is declared in pyproject); three existing assertions updated to the shared wording.
