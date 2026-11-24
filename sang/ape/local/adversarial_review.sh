@@ -44,6 +44,8 @@
 # and diff on stdin, run read-only against the checkout, and must end with the same VERDICT line.
 
 set -uo pipefail
+# Live lines (findings as the reviewer writes them) go to the run's own stdout, which a slice's captured output does not reach.
+exec 3>&1
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
@@ -389,6 +391,9 @@ have caught. For those, a `TODO` plus a `skip` is a complete response and the ex
 in the finding rather than asking for the test to be rewritten. Never propose deleting or weakening
 a test that currently catches something: name what it catches instead.
 
+Report as you go: the moment you confirm a finding, write it at once as its own message in the shape
+above, then keep investigating. Your last message must still carry every finding in full.
+
 The last line of your reply must be exactly `VERDICT: BLOCK` if you reported one or more [DEFECT],
 or `VERDICT: PASS` otherwise -- [SYMMETRY], [PLACEMENT] and [NOTE] findings never block, however strongly you
 hold them. They are for the author to weigh, not a gate.
@@ -545,6 +550,9 @@ first message. Do two things, in this order:
 2. Then review the delta for defects it introduces. A finding you mark STILL OPEN is not reported
    twice: the line from step 1 is the whole report for it.
 
+Write each finding as its own message the moment you confirm it, and the `WAS:` lines as soon as you
+have judged them; your last message must still carry everything and the VERDICT line.
+
 You are not re-reviewing the branch; the part this diff does not touch was covered earlier and is
 covered again in full before the push.
 RESUME
@@ -582,21 +590,25 @@ run_reviewer() {
                 --output-last-message "$out" - > "$log" 2>&1
             ;;
         claude)
-            # `--output-format json` so the session id and the token usage come back with the
+            # `--output-format stream-json` so findings can be shown as they are written; its `result` event
+            # (kept in `$out.json` by review_stream.py) has the session id and the token usage with the
             # verdict; `$out` is then the verdict text and `$out.meta` the session and usage. The
             # session is kept (no `--no-session-persistence`) so a fix round can resume it.
             # `$3`, when given, is the session to resume.
+            rm -f "$out.json"
             local resume=()
             [[ -n "${3:-}" ]] && resume=(--resume "$3")
             # The pass's own spending limit: a hard stop in the CLI, so the run cannot pass its budget.
             local budget=()
             [[ -n "${slice_budget:-}" ]] && budget=(--max-budget-usd "$slice_budget")
             claude -p ${resume[@]+"${resume[@]}"} ${budget[@]+"${budget[@]}"} --model "$REVIEW_MODEL" --effort "$REVIEW_EFFORT" \
-                --output-format json --permission-mode dontAsk \
+                --output-format stream-json --verbose --permission-mode dontAsk \
                 --allowedTools Read Grep Glob "Bash(git diff:*)" "Bash(git log:*)" \
                     "Bash(git show:*)" "Bash(git grep:*)" \
                 --disallowedTools Edit Write NotebookEdit \
-                > "$out.json" 2> "$log" || return 1
+                2> "$log" \
+                | python3 "$(dirname "$0")/review_stream.py" "$out.json" "${slice_idx:+slice $slice_idx}" >&3
+            [[ -s "$out.json" ]] || return 1
             python3 - "$out.json" "$out" "$out.meta" <<'PY' || return 1
 import json, sys
 src, text, meta = sys.argv[1:4]
