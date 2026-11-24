@@ -15141,3 +15141,7 @@ interleaving is how that shows.*
   the one that strands a directory or a checkout.
 
   Both are additive: a pack that passes neither sees no change.
+
+### 2.7.7: `qa` tier (+55 / -12 lines, 5 files)
+
+- `JAPES_ENVIRONMENT=qa` is a named deployed tier ranked between `dev-daily` and `staging`; relaxed by default, strict only when asked for, never inferred (an unnamed container is still `dev-daily`). The unnamed-tier message and the Posture table list it. Tests: `tests/config/test_qa_tier.py`.
