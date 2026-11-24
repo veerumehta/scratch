@@ -15177,7 +15177,7 @@ interleaving is how that shows.*
 - Verified on openai-agents 0.24 (the lock) and 0.22.0 (the floor, installed beside for the run): the new tests and the existing interactive suites pass on both.
 - Tests: `tests/agents/interactive/test_host_run.py` (9, on the real Runner with a scripted model: context reaches a tool on the blocking and stream paths and a skill sub-agent's tool; run config reaches every run per turn and from the constructor; turn replaces constructor; sync and async callable instructions; refusal without skills).
 
-### 2.7.7: per-call headers on the rest of KernelClient (+REPLACE lines, 6 files)
+### 2.7.7: per-call headers on the rest of KernelClient (+191 / -32 lines, 6 files)
 
 - The calls ec3a3e8f left out now take `request_headers=` too (the family is the unit): `get_agent`, `get_tool`, `list_tools`, `start_agent`, `stream_agent` (through its start), `invoke_agent` (the lookup, start, polls and the read of the response all carry them), `create_chat_completion` and `kernel.chat.completion`. `call_tool` always raises and `call_parallel` only fans these out, so neither has a request of its own. One mechanism: `KernelClient._generated` sends a generated endpoint with the headers on that request only (`with_request_headers`, the one the admin services use); without headers it is the generated `asyncio` call as before, and `invoke_agent_request` now goes through it. The agent-id cache is unchanged (a cached lookup sends no request, so it carries no headers).
-- `StubKernel.chat` follows the signature. Tests: `tests/clients/test_kernel_client_headers.py` on the real generated client over a mock server, including the signature check for every call that reaches Kernel.
+- `StubKernel.chat` follows the signature. Tests: `tests/clients/test_kernel_client_call_headers.py` on the real generated client over a mock server, including the signature check for every call that reaches Kernel.
