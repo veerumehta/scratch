@@ -179,12 +179,15 @@ One more fact for stage B: **a `matched` proposal has no informational status** 
 with category `matched`. B's `propose` step therefore files only `new` and `conflicting` candidates by default and reports `matched` ones in the run
 result (counts and names), so the review queue is not filled with things already in the vocabulary; a pack may ask for them filed.
 
-## Decisions for the user (one line each)
+## Decisions (approved by the user 2026-11-24)
 
-1. `merge` or `union` for `Vocabulary.merge(*others)` (the plan uses `merge`, result type `VocabularyUnion`).
-2. Multiple domains and ranges: option 2 (lists, recommended), option 1 (key by predicate and source), or option 3 (leave).
-3. A label or IRI edit is not a new version (the digest ignores them): confirm.
-4. Reasoning budget: one config number for B (planned) or a card-level separate budget (the open 2.7.7 decision).
-5. The cap to type for stage C (1.00 USD proposed), and whether a live run may use K9's keys or japes' own.
-6. D as an `ontology` extra with `rdflib`, or left to K9 permanently.
-7. Auto-reject by confidence (K9 rejects below 0.3): wanted in japes, or only the propose floor.
+1. `Vocabulary.merge(*others)` keeps the name `merge`; its result type is `VocabularyUnion`.
+2. Multiple domains and ranges: lists on one relationship row (`domains`, `targets`), single-valued rows keep their digest form; not keyed by
+   (predicate, source).
+3. A label or IRI edit is not a new version (the digest ignores them).
+4. Stage B takes one config number for the completion budget; a card-level separate reasoning budget stays the open 2.7.7 decision.
+5. The figure to type when stage C is scheduled is 1.00 USD. Which keys a live run uses is decided at scheduling.
+6. Stage D is an optional `ontology` extra over `rdflib`.
+7. Stage B has the `min_confidence` propose floor only; auto-reject by confidence is not built.
+
+The plan stays staged: nothing is built, nothing is in 2.7.7, and stage A is first when it is scheduled.
