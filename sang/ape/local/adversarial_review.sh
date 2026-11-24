@@ -28,14 +28,17 @@
 # named. Exits 2 for a bad setting, or for an engine whose cost it cannot measure (below).
 #
 # SPEND. `REVIEW_MAX_USD` (default 25, the user's standing authorization per review: see the spend
-# note) caps what one run may spend. The cost of each slice comes back with its verdict (claude:
-# `total_cost_usd`), a running total is kept, and no further slice is started once it reaches the
-# cap. A slice already running cannot be stopped, so the total can pass the cap by at most one
-# slice, resume rounds included: about 3 to 4 USD at the usual 4000-line slice. A failed
-# invocation reports no cost and is not counted. Codex reports no cost, so the cap cannot be
-# enforced there: it is refused unless `REVIEW_UNMETERED_OK=1` (the slice cap still applies).
+# note) caps what one run may spend. Slices run in waves of `REVIEW_PARALLEL` (default 8, so all at
+# once). Before anything is spent each slice is estimated (its lines times `REVIEW_USD_PER_LINE`,
+# default 0.0008); an estimated total over the cap stops the run with exit 3 and nothing spent. Each
+# slice then runs under its own `--max-budget-usd`: its estimate times `REVIEW_HEADROOM` (default 2),
+# scaled so the budgets sum to at most the cap, so the cap holds however the slices overlap. A slice
+# its budget stops returns no verdict (inconclusive, not a PASS) and its spend is counted. The cost
+# of each slice comes back with its verdict (claude: `total_cost_usd`) and is summed after the wave.
+# Codex reports no cost and takes no budget, so the cap cannot be enforced there: it is refused
+# unless `REVIEW_UNMETERED_OK=1` (the slice cap still applies).
 # `REVIEW_DRY_RUN=1` runs the whole loop with no provider call, taking each slice's cost from the
-# comma-separated `REVIEW_DRY_RUN_COSTS` (the last repeats), to prove the stop.
+# comma-separated `REVIEW_DRY_RUN_COSTS` by slice number (the last repeats), to prove the stop.
 #
 # `REVIEW_ENGINE` picks the reviewer: `claude` (the default) or `codex`. Both read the same prompt
 # and diff on stdin, run read-only against the checkout, and must end with the same VERDICT line.
@@ -58,6 +61,15 @@ case "$REVIEW_ENGINE" in
 esac
 # The most one run may spend on the reviewer, in USD; see SPEND above. One named setting, not a literal below.
 MAX_USD="${REVIEW_MAX_USD:-25}"
+# Slices run in waves of this many at once; every slice is bounded by its own budget, so the waves cannot overspend.
+PARALLEL="${REVIEW_PARALLEL:-8}"
+# What one diff line costs the reviewer, in USD: about 3 USD for a 4000-line slice in past runs. A slice's
+# estimate is its lines times this; the estimates are summed before anything is spent.
+USD_PER_LINE="${REVIEW_USD_PER_LINE:-0.0008}"
+# A slice's own budget is its estimate times this (and then scaled so the budgets sum to at most MAX_USD).
+HEADROOM="${REVIEW_HEADROOM:-2}"
+# Tenths of a second to wait for the session-file lock before treating it as stale (10 seconds).
+LOCK_TRIES=100
 DRY_RUN="${REVIEW_DRY_RUN:-}"
 spent_usd=0
 REVIEW_MODEL="${REVIEW_MODEL:-$default_model}"
@@ -503,10 +515,17 @@ resumable_session() {
 
 # `remember_session <label> <session> <resumes>`: the session this range's next fix round resumes.
 remember_session() {
-    local keep="$sessions_file.$$"
+    # Slices run at once, each in its own subshell: the file is rewritten under a lock, and the temp name is the subshell's.
+    local keep="$sessions_file.$BASHPID" lock="$sessions_file.lock" tries=0
+    until mkdir "$lock" 2>/dev/null; do
+        tries=$((tries + 1))
+        [[ "$tries" -le "$LOCK_TRIES" ]] || { rmdir "$lock" 2>/dev/null; tries=0; }   # a lock left by a killed run
+        sleep 0.1
+    done
     { [[ -r "$sessions_file" ]] && awk -F'\t' -v u="$upstream" -v l="$1" '!($1==u && $2==l)' "$sessions_file"
       printf '%s\t%s\t%s\t%s\t%s\n' "$upstream" "$1" "$2" "$3" "$reviewed_head"
     } > "$keep" && mv "$keep" "$sessions_file"
+    rmdir "$lock"
 }
 
 # The prompt of a resumed round: the session already holds the rules, the accepted findings and
@@ -540,9 +559,13 @@ run_reviewer() {
         # this runs at the end of a pipeline and cannot keep a variable).
         local costs count=0 cost
         IFS=, read -r -a costs <<< "${REVIEW_DRY_RUN_COSTS:-1}"
-        [[ -r "$run.dry-count" ]] && count="$(cat "$run.dry-count")"
+        if [[ -n "${slice_idx:-}" ]]; then
+            count=$((slice_idx - 1))        # slices run at once: the cost is the slice's own, not a shared counter's
+        else
+            [[ -r "$run.dry-count" ]] && count="$(cat "$run.dry-count")"
+            echo $((count + 1)) > "$run.dry-count"
+        fi
         cost="${costs[$count]:-${costs[${#costs[@]}-1]}}"
-        echo $((count + 1)) > "$run.dry-count"
         cat > /dev/null
         printf 'dry run\nVERDICT: PASS\n' > "$out"
         printf 'session= in=0 out=0 cache_read=0 cache_create=0 cost_usd=%s\n' "$cost" > "$out.meta"
@@ -564,7 +587,10 @@ run_reviewer() {
             # `$3`, when given, is the session to resume.
             local resume=()
             [[ -n "${3:-}" ]] && resume=(--resume "$3")
-            claude -p ${resume[@]+"${resume[@]}"} --model "$REVIEW_MODEL" --effort "$REVIEW_EFFORT" \
+            # The pass's own spending limit: a hard stop in the CLI, so the run cannot pass its budget.
+            local budget=()
+            [[ -n "${slice_budget:-}" ]] && budget=(--max-budget-usd "$slice_budget")
+            claude -p ${resume[@]+"${resume[@]}"} ${budget[@]+"${budget[@]}"} --model "$REVIEW_MODEL" --effort "$REVIEW_EFFORT" \
                 --output-format json --permission-mode dontAsk \
                 --allowedTools Read Grep Glob "Bash(git diff:*)" "Bash(git log:*)" \
                     "Bash(git show:*)" "Bash(git grep:*)" \
@@ -574,10 +600,12 @@ run_reviewer() {
 import json, sys
 src, text, meta = sys.argv[1:4]
 data = json.load(open(src))
+use = data.get("usage") or {}
 if data.get("is_error") or not isinstance(data.get("result"), str):
+    # A run its budget stopped still spent money: record it so the total counts it, then fail.
+    open(meta, "w").write(f"session= cost_usd={data.get('total_cost_usd', 0)}\n")
     sys.exit(1)
 open(text, "w").write(data["result"])
-use = data.get("usage") or {}
 open(meta, "w").write(" ".join([
     f"session={data.get('session_id', '')}",
     f"in={use.get('input_tokens', 0)}", f"out={use.get('output_tokens', 0)}",
@@ -615,7 +643,7 @@ review_one() {
     local resume_sid="" resumes=0 mode="fresh" found
     if found="$(resumable_session "$label")"; then
         resume_sid="${found%% *}"; resumes="${found##* }"
-        resume_prompt="$run.resume-prompt"
+        resume_prompt="$run.$label.resume-prompt"
         write_resume_prompt "$resume_prompt"
         mode="resumed $((resumes + 1))"
         echo "  --  resuming the $label session (round $((resumes + 1)) of $MAX_RESUMES)"
@@ -628,8 +656,9 @@ review_one() {
     if [[ -z "$resume_sid" ]]; then
         if ! { cat "$prompt_file"; printf '\n\n── DIFF TO REVIEW ──\n'; cat "$slice_diff"; } \
             | run_reviewer "$out" "$log"; then
-            echo "  ! $REVIEW_ENGINE review did not complete"
+            echo "  ! $REVIEW_ENGINE review did not complete${slice_budget:+ (budget $slice_budget USD)}"
             tail -n 20 "$log"
+            add_cost "$out.meta"
             return 2
         fi
     fi
@@ -668,6 +697,7 @@ if [[ "$lines" -le "$MAX_LINES" ]]; then
         exit 3
     fi
     echo "  reviewing $lines lines against $upstream ..."
+    slice_budget="$MAX_USD"
     review_one "$diff_file" whole
     verdict=$?
     echo "  spent $spent_usd of $MAX_USD USD"
@@ -710,40 +740,85 @@ total=$slice
 # Bounded, so one enormous push cannot spawn an unbounded number of reviews. Slices beyond the cap
 # are named rather than passed over in silence.
 MAX_SLICES="${REVIEW_MAX_SLICES:-8}"
+to_review=$total
+if [[ "$total" -gt "$MAX_SLICES" ]]; then
+    to_review=$MAX_SLICES
+    echo
+    echo "  ! $((total - MAX_SLICES)) of $total slices not reviewed (cap $MAX_SLICES). Files:"
+    for j in $(seq "$((MAX_SLICES + 1))" "$total"); do
+        grep '^+++ b/' "$slice_dir/$j.diff" | sed 's|^+++ b/|        |'
+    done
+fi
 reviewed=0
 blocked=0
 inconclusive=0
 capped=0
-for i in $(seq 1 "$total"); do
-    if [[ "$i" -gt "$MAX_SLICES" ]]; then
-        echo
-        echo "  ! $((total - MAX_SLICES)) of $total slices not reviewed (cap $MAX_SLICES). Files:"
-        for j in $(seq "$((MAX_SLICES + 1))" "$total"); do
-            grep '^+++ b/' "$slice_dir/$j.diff" | sed 's|^+++ b/|        |'
-        done
-        break
-    fi
-    if cap_reached; then
-        capped=1
-        echo
-        echo "  ! spending cap reached: $spent_usd of $MAX_USD USD (REVIEW_MAX_USD); $((total - i + 1)) of $total slices not reviewed. Files:"
-        for j in $(seq "$i" "$total"); do
-            grep '^+++ b/' "$slice_dir/$j.diff" | sed 's|^+++ b/|        |'
-        done
-        break
-    fi
+
+# What the slices will cost is known before any of them runs: a slice's lines are counted, and a line has a
+# price. The estimates are summed first, so a run the cap cannot cover says so before it spends anything,
+# and each slice then gets its own budget (the estimate with headroom, scaled so the budgets sum to at most
+# the cap), which the CLI enforces: slices can run at once and the cap still holds.
+est=(); budget=(); sum_est=0; sum_raw=0
+for i in $(seq 1 "$to_review"); do
     n=$(wc -l < "$slice_dir/$i.diff" | tr -d ' ')
-    say "slice $i/$total ($n lines)"
-    grep '^+++ b/' "$slice_dir/$i.diff" | sed 's|^+++ b/|    · |'
-    review_one "$slice_dir/$i.diff" "slice$i"
-    case $? in
-        1) blocked=$((blocked + 1)) ;;
-        2) inconclusive=$((inconclusive + 1)) ;;
-    esac
-    reviewed=$((reviewed + 1))
+    est[$i]="$(awk -v n="$n" -v p="$USD_PER_LINE" 'BEGIN { printf "%.4f", n * p }')"
+    sum_est="$(awk -v a="$sum_est" -v b="${est[$i]}" 'BEGIN { printf "%.4f", a + b }')"
+    sum_raw="$(awk -v a="$sum_raw" -v b="${est[$i]}" -v h="$HEADROOM" 'BEGIN { printf "%.4f", a + b * h }')"
+done
+echo "  estimated cost $sum_est USD for $to_review slice(s) at $USD_PER_LINE USD a line; cap $MAX_USD USD"
+if awk -v s="$sum_est" -v m="$MAX_USD" 'BEGIN { exit !(s > m) }'; then
+    capped=1
+    echo "  ! the estimate is over the cap (REVIEW_MAX_USD=$MAX_USD); nothing was spent and nothing was reviewed."
+    echo "    Raise REVIEW_MAX_USD, or REVIEW_USD_PER_LINE if the estimate is too high, or review a narrower range."
+    echo "  NOT A PASS  the spending cap would have stopped the review before every slice was reviewed."
+    exit 3
+fi
+scale="$(awk -v r="$sum_raw" -v m="$MAX_USD" 'BEGIN { s = (r > m) ? m / r : 1; printf "%.6f", s }')"
+for i in $(seq 1 "$to_review"); do
+    budget[$i]="$(awk -v e="${est[$i]}" -v h="$HEADROOM" -v s="$scale" 'BEGIN { printf "%.4f", e * h * s }')"
+done
+
+# One slice in its own subshell: its output, transcript, verdict and cost go to its own files, merged in
+# slice order once the wave is done, so nothing shared is written from two slices at once.
+run_slice() {
+    local i="$1"
+    (
+        spent_usd=0
+        slice_idx="$i"
+        slice_budget="${budget[$i]}"
+        transcript="$run.t$i"
+        review_one "$slice_dir/$i.diff" "slice$i" > "$run.s$i.txt" 2>&1
+        echo $? > "$run.s$i.rc"
+        echo "$spent_usd" > "$run.s$i.cost"
+    )
+}
+
+first=1
+while [[ "$first" -le "$to_review" ]]; do
+    last=$((first + PARALLEL - 1))
+    [[ "$last" -le "$to_review" ]] || last=$to_review
+    for i in $(seq "$first" "$last"); do
+        run_slice "$i" &
+    done
+    wait
+    for i in $(seq "$first" "$last"); do
+        n=$(wc -l < "$slice_dir/$i.diff" | tr -d ' ')
+        say "slice $i/$total ($n lines, budget ${budget[$i]} USD)"
+        grep '^+++ b/' "$slice_dir/$i.diff" | sed 's|^+++ b/|    · |'
+        cat "$run.s$i.txt" 2>/dev/null
+        [[ -s "$run.t$i" ]] && cat "$run.t$i" >> "$transcript"
+        spent_usd="$(awk -v a="$spent_usd" -v b="$(cat "$run.s$i.cost" 2>/dev/null || echo 0)" 'BEGIN { printf "%.4f", a + b }')"
+        case "$(cat "$run.s$i.rc" 2>/dev/null || echo 2)" in
+            1) blocked=$((blocked + 1)) ;;
+            2) inconclusive=$((inconclusive + 1)) ;;
+        esac
+        reviewed=$((reviewed + 1))
+    done
+    first=$((last + 1))
 done
 
 echo
+
 echo "  spent $spent_usd of $MAX_USD USD across $reviewed slice(s)"
 if [[ "$blocked" -gt 0 ]]; then
     echo "  FAIL  $blocked of $reviewed reviewed slices found defects (above)."
