@@ -15188,3 +15188,9 @@ interleaving is how that shows.*
 - The cache is keyed by Kernel address now (a playground URL, or the shared `kernel_url`), so the cap (32), idle retire (900 s) and in-flight counting apply to both models with no change to `WorkspaceKernels`; `invalidate_workspace_kernel` drops a playground workspace's client and is a no-op for a shared one.
 - Docs: `docs/KERNEL_ADMIN.md` lists the two header names for Juno-facing use.
 - Tests: `tests/clients/test_kernel_for_shared_workspace.py` (9, on the real client over a mock server); two existing invalidate tests now key the cache by URL.
+
+### 2.7.7: `respond_stream(on_event=)`, compaction note (+80 / -2 lines, 3 files)
+
+- Groups D3 and E of Juno's ask list. `InteractiveAgent.respond_stream` takes an opt-in `on_event` (sync or async), called with every event of the streamed agentic run as the Agents SDK emits it (raw response events including reasoning and tool-call deltas, run-item events for tool called, tool output and message, agent updates), in order. Choice recorded: a callback with the raw events rather than a wider `InteractiveStreamEvent`, so the type every consumer reads (Plato chat UI, the assistant repo) is unchanged; text deltas and the final event are identical with or without it (tested). A spec with no skills makes no such run and sends nothing; the follow-up run that turns a prose question into a card is not streamed to it.
+- E: `openai-agents>=0.22.0` stays the floor; the new tests and the interactive suites pass on 0.24 (lock) and 0.22.0. `build_responses_compaction_session` now says that a service building a session per run never compacts between turns (the compact-later note lives on the session object), so the host keeps one wrapped session per conversation.
+- Tests: two more in `tests/agents/interactive/test_host_run.py` (tool and message events in order, sync callback, unchanged text events).
