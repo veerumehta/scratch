@@ -515,8 +515,9 @@ resumable_session() {
 
 # `remember_session <label> <session> <resumes>`: the session this range's next fix round resumes.
 remember_session() {
-    # Slices run at once, each in its own subshell: the file is rewritten under a lock, and the temp name is the subshell's.
-    local keep="$sessions_file.$BASHPID" lock="$sessions_file.lock" tries=0
+    # Slices run at once, each in its own subshell: the file is rewritten under a lock, and the temp name is unique per call (macOS bash 3.2 has no BASHPID).
+    local keep lock="$sessions_file.lock" tries=0
+    keep="$(mktemp "$sessions_file.XXXXXX")"
     until mkdir "$lock" 2>/dev/null; do
         tries=$((tries + 1))
         [[ "$tries" -le "$LOCK_TRIES" ]] || { rmdir "$lock" 2>/dev/null; tries=0; }   # a lock left by a killed run
