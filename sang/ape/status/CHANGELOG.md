@@ -15154,3 +15154,8 @@ interleaving is how that shows.*
 - Gemini and the MLflow reporter named a package or a wrong distribution (`jazzx_sdk[mlflow]`); they now name the real extra. README lists all 15 extras with what each brings.
 - Left as they are: `llm/__init__` and `agent_hooks` placeholders (they name an SDK package for openai-agents, which is a core dependency, not an extra), telemetry and templating (log and degrade by design), the document processor registry (warns and registers what it can), `httpx` in `tools/documents/local.py` (a core dependency).
 - Tests: `tests/config/test_extras.py` (wording, cause kept, every extra a call site names is declared in pyproject); three existing assertions updated to the shared wording.
+
+### 2.7.7: `run_pack_vocabulary_build` (+155 / -0 lines, 2 files)
+
+- `jazzx_sdk/pipelines/document/vocabulary_pack_build.py`: `run_pack_vocabulary_build(ctx, pack, corpus, *, with_decide, with_merge, store, engine, ...)` assembles the pack's document-step extractor (through `ctx.runtime.agents`), a `KGAgent` over `pack.vocabulary` (review-only admission), the pipeline and the components, then calls `run_vocabulary_build`. `tracer`, `on_step`, `on_step_error`, `on_complete`, `run`, `run_name` and `run_tags` pass through; the run is tagged `job_id` unless the caller names it. `ValueError` for no runtime, no document step, or no vocabulary. `corpus` is a `VocabularyTurn`, so both ways in (a `DocTurn` source or processed documents) work.
+- Tests: `tests/pipelines/test_vocabulary_pack_build.py` with a real `HandlerContext`, `ClientLayer` and `Pack`.
