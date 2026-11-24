@@ -791,7 +791,17 @@ run_slice() {
         review_one "$slice_dir/$i.diff" "slice$i" > "$run.s$i.txt" 2>&1
         echo $? > "$run.s$i.rc"
         echo "$spent_usd" > "$run.s$i.cost"
+        progress_line "$i" "$run.s$i.txt" "$(cat "$run.s$i.rc")" "$spent_usd"
     )
+}
+
+# One line per finished slice, printed as it ends (the full report is merged in slice order after the
+# wave), so a long run shows which slices are done, what they cost and what they found.
+progress_line() {
+    local i="$1" file="$2" rc="$3" cost="$4" defects
+    defects="$(grep -c '^ *\[DEFECT\]' "$file" 2>/dev/null || true)"
+    printf '  progress: slice %s/%s done at %s: rc %s, %s defect(s), %s USD\n' "$i" "$total" "$(date +%H:%M:%S)" "$rc" "${defects:-0}" "$cost"
+    grep '^ *\[DEFECT\]' "$file" 2>/dev/null | cut -c1-200 | sed 's/^ */      /'
 }
 
 first=1
@@ -801,6 +811,7 @@ while [[ "$first" -le "$to_review" ]]; do
     for i in $(seq "$first" "$last"); do
         run_slice "$i" &
     done
+    echo "  progress: slices $first-$last started at $(date +%H:%M:%S)"
     wait
     for i in $(seq "$first" "$last"); do
         n=$(wc -l < "$slice_dir/$i.diff" | tr -d ' ')
