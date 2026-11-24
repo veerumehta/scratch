@@ -15240,3 +15240,8 @@ The review of `f1b7c043..d86a8000` returned BLOCK on three slices. Fixed here (t
 
 - **High, promotion overrode a host's price.** `_in_force` applies a promotion only while the model's price is still the shipped row's object, so `register_model_pricing(..., overwrite=True)` (a Plato pricing overlay) wins through the promotion dates. New `rates_in_force(model)` is the one reading of the rate a call is charged now; the JTBD plan estimate and the overlay `pricing_table` use it, so they agree with `compute_cost` (they read the unpromoted, higher rate before).
 - **Low.** `invalidate` on a client with a call running closes it when the call ends, with no grace. `WorkspaceScopeError` is a `RuntimeError` raised when an unscopable method is called (the attribute exists, so `hasattr` is not fooled). Shipped provenance text no longer names the sibling repo ("a second price table kept for cross-checking"), and the Fireworks test no longer pins it. The promotion test compares the promotional rates with the row's own, part by part.
+
+### 2.7.7: adversarial review rounds 3 and 4 (+~40 / -~5 lines, 3 files)
+
+- `ScopedKernel` refuses an unscopable method by kind: a sync method raises at the call, an async one when awaited, an async generator when iterated (each `WorkspaceScopeError`); the pricing test no longer leaves a registration in the overlay log. Review round 3 reported only these notes and round 4 passed with no defects (spend 2.3 of 25 USD in all). Still open and not mine: the Temporal launcher findings (`sonnet-packs`) and the tenant picker findings (`sonnet-ui`).
+- Final isolated suite on `8b21e9f4`: 14,739 passed, 1 failed (`test_dev_daily_env_template`, which needs a real git checkout and fails only in the isolated copy), 43 skipped.
