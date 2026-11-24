@@ -41,6 +41,8 @@ Detail lives elsewhere: `scripts/local/restart/<session>.md` (per-session state)
 - **Never `git push`** without an explicit request, and never write to GitHub (write a script, the user runs it). Before calling work "ready to
   push", check open Dependabot alerts on `main` (`gh api repos/JazzX-LLC/japes/dependabot/alerts -q '.[] | select(.state=="open")'`).
 - **Never bump a version** unasked (patch, minor or major): work folds into the version in progress.
+  When the user asks for a bump, it is made at the same time for four things: the SDK (own number), Plato, the Python Plato client
+  (`jazzx_plato_client`) and the JS client (`js/plato-client`); the last three take the same version (a drift test per client fails otherwise).
 - **No em-dashes** anywhere (code, comments, commits, CHANGELOG, docs, chat); recast, or use a comma, colon, full stop, parentheses or ` -- `.
   `scripts/local/dedash.py` takes a hand-written mapping.
 - **US English** spelling everywhere, including file names and commit messages (`check_us_spelling.py` runs in the push check).
