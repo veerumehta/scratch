@@ -15202,7 +15202,7 @@ interleaving is how that shows.*
 - Family checked: the Anthropic providers (direct and gateway) have no tier-dependent timeout (cost-optimized is not implemented there, the gateway client uses `CLAUDE_TIMEOUT_SECONDS`), and the agents `OpenAIProvider` takes one explicit timeout; no sibling has the pattern.
 - Tests: `tests/test_openai_flex_timeout.py` (default provider and default model, cost-optimized plain model, the stream, plain model keeps the client's own, client timeouts on the direct path) against a recording client; fails on the old code.
 
-### 2.7.7: warning when a 200 delivers nothing (+~70 / -0 lines, 2 files)
+### 2.7.7: warning when a 200 delivers nothing (+74 / -0 lines, 2 files)
 
 - K9 finding: gpt-6-luna with `max_tokens=4000` returned `content_chars=0, truncated=True` (the whole budget went to reasoning) and the 200 OK looks like success to a caller that never reads `LLMResult.truncated`. `LLMManager.run` (primary and fallback return) now logs a WARNING naming the provider, model, `output_tokens` and `reasoning_tokens` when the result is truncated or its text is empty ("cut off at the output token limit and returned no text", "cut off ...", "returned no text"). The smallest option, as proposed: it changes no return value and raises nothing, so no caller changes behavior.
 - Not built, needs a decision: accounting a reasoning budget separately for reasoning models (a `reasoning_budget` on the call, added to `max_tokens` for models whose card says they reason, or a card-level default). It changes what a call costs and what `max_tokens` means, so it is the user's call; the warning shows the figures needed to size it. Structured-output callers already get `IncompleteOutputError` from `truncated`.
