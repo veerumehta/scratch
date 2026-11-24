@@ -160,6 +160,25 @@ Release: the user said there is no release pressure, so none is proposed. If a f
 useful thing: it is a day of work, changes no digest, and by K9's own measurement is what lifts seed-ontology survival from 42% to about 99%;
 B can then start against it. Nothing from this plan is in 2.7.7.
 
+## The rest of K9's feature list (from its one-pager, `docs/K9_FEATURES_FOR_ABSORPTION.md`, read 2026-11-24)
+
+Stages A to D cover K9's features 1, 3, 4 and 11 and the TTL part of 4. What the plan does with the others (a proposal, each open to the user):
+
+| K9 feature | Plan |
+|---|---|
+| 2. Proposal lifecycle and review | Already japes' back end (`ProposalStore`, `KGAgent.decide`/`merge`, the review route) through K9's adapter. One gap: K9 auto-processes by confidence (accept at 0.9, review below 0.7, reject below 0.3); japes has no auto-reject. Stage B's `min_confidence` floor covers "do not propose below X" but not "reject below X"; a `confidence_reject` admission transition is S and waits for a decision on whether auto-reject is wanted at all. |
+| 3. Output formats (`line_vocabulary`, standards-aware, json) | Pack data for stage B (prompt variants in `extraction/prose.yaml`), with `jazzx_sdk.finance.vocabulary` for the line-vocabulary shape. |
+| 5. Versioning, snapshots, fragments, tiers, merging | Not planned. japes versions a vocabulary with its pack, `Concept.tier` carries the tier hint and A's `Vocabulary.merge` is the merging primitive; whether fragments and overlays need more is a design question for after A and D. |
+| 6. Domain registry (mode 1 and 2, per-domain imports) | Pack configuration; `Vocabulary.imports` (A) is the declared part. Small, after A. |
+| 7. Iterative refinement | Validation is the closure (`dangling`, `is_complete`); the LLM refine loop has no japes equivalent and is not planned (K9's own note: it calls async `generate_text*` without `await`, so it may not run). |
+| 8. Knowledge graph generation | Not planned; needs an overlap assessment with `CaseGraph` first (K9 already writes through the fabric). |
+| 9. Regulation extraction | Not planned; assess against `policy_to_rules` first (that proposes rules, K9's proposes vocabulary). |
+| 10. Pattern discovery | Not planned; `FrequencyAccumulator` covers the useful part. |
+
+One more fact for stage B: **a `matched` proposal has no informational status** in japes, so K9's adapted `matched` proposals sit in the queue as `proposed`
+with category `matched`. B's `propose` step therefore files only `new` and `conflicting` candidates by default and reports `matched` ones in the run
+result (counts and names), so the review queue is not filled with things already in the vocabulary; a pack may ask for them filed.
+
 ## Decisions for the user (one line each)
 
 1. `merge` or `union` for `Vocabulary.merge(*others)` (the plan uses `merge`, result type `VocabularyUnion`).
@@ -168,3 +187,4 @@ B can then start against it. Nothing from this plan is in 2.7.7.
 4. Reasoning budget: one config number for B (planned) or a card-level separate budget (the open 2.7.7 decision).
 5. The cap to type for stage C (1.00 USD proposed), and whether a live run may use K9's keys or japes' own.
 6. D as an `ontology` extra with `rdflib`, or left to K9 permanently.
+7. Auto-reject by confidence (K9 rejects below 0.3): wanted in japes, or only the propose floor.
