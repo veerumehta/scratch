@@ -73,12 +73,13 @@ fi
 if [ "$(git rev-parse "$DEV^{tree}")" = "$(git rev-parse "$PLATO^{tree}")" ]; then
   # origin/dev and origin/plato hold the same content, so the dev squash commit is only a record that $SRC need not carry as an
   # ancestor. What must not happen is losing something plato has: every path where plato differs from $SRC has to be one $SRC
-  # changed since their merge-base (release lag), not one plato changed that $SRC lacks.
+  # changed since their merge-base (release lag), not one plato changed that $SRC lacks. Renames are listed as a delete and an
+  # add, so a file $SRC moved is explained by both of its paths.
   BASE=$(git merge-base "$SRC_SHA" "$PLATO" || true)
   if [ -z "$BASE" ]; then
     bad "$SRC and origin/plato share no merge-base; cannot tell release lag from a change plato has and $SRC lacks"
   else
-    UNEXPLAINED=$(comm -23 <(git diff --name-only "$SRC_SHA" "$PLATO" | sort) <(git diff --name-only "$BASE" "$SRC_SHA" | sort))
+    UNEXPLAINED=$(comm -23 <(git diff --no-renames --name-only "$SRC_SHA" "$PLATO" | sort) <(git diff --no-renames --name-only "$BASE" "$SRC_SHA" | sort))
     if [ -z "$UNEXPLAINED" ]; then
       ok "origin/dev matches origin/plato's tree, and every path plato differs on is one $SRC changed since $(git rev-parse --short "$BASE")"
     else
