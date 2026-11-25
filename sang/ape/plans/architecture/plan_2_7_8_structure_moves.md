@@ -27,7 +27,7 @@ Between moves nothing else lands on `v278`; the other sessions' branches are che
 | 2 | The 17 modules in no layer placed into `.importlinter` tiers | `config` has 82 importers. One pass against the import graph; `processes` is mid-tier; `client_layer` goes to `runtime/` (top tier), never `clients/` (lowest). Contract edit only unless a module must move. Fix the ARCHITECTURE.md root-modules sentence. |
 | 3 | The five root strays: `backend_names` and `introspection` to `config/`, `tenant_directory` to `authority/`, `platform_catalog` to `server/`, `events_domain` to a stated home | `jazzx_sdk/__init__.py:180` keeps the `introspection` re-export; the tenant-directory contract (L59-118) and the 5 `.importlinter` lines are edited by hand. About 50 importer rewrites. |
 | 4 | `agents/providers/` (10 modules, 55 importers, 41 tests) | Name it so it is not confused with `llm/providers/` (a different role: the loop vs transport); decide the name when the move starts. |
-| 5 | `server` split (40 flat): routers, authoring, http plumbing | `server/__init__` re-exports nothing; only direct importers move; Plato has 9 to 22 importers per cluster. |
+| 5 | `server` split (42 flat): routers, authoring, http plumbing, and the tenancy group (`served_tenants`, `whoami`, the tenant gates; `TODO(server-dir-overcrowded)` in `served_tenants.py`) | `server/__init__` re-exports nothing; only direct importers move; Plato has 9 to 22 importers per cluster. |
 | 6 | Fold the 7 experiment modules into `evaluation/experiment/` | Keep `evaluation.feedback` and `evaluation.scorers` paths (external users). |
 | 7 | The three Plato-uses-SDK-privates fixes | `_manifest_of`, `_write_guard`, `_SECRET_MASK` made public; each its own XS commit. |
 
