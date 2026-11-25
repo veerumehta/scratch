@@ -5,12 +5,12 @@ Author: Virendra Mehta. Source: the ten comments from the Juno team on their mov
 | # | Ask | Verdict | Size |
 |---|---|---|---|
 | 1 | `tools.iter(source="native")` never ends | Real. Fixed in `5c3060b9` | done |
-| 2 | async `workspace_mode` | Accept narrower: a per-call `mode=` on `kernel_for` | XS |
-| 3a | a Kernel URL for shared workspaces | Accept | XS |
-| 3b | a host Kernel that works across event loops | Accept narrower: route `.kernel` through the loop-aware cache with a pass-through view | M |
-| 4 | a host-built `Agent` | Push back on a ready `Agent`; most of the need is covered today; one narrow gap | S |
-| 5 | cancelling `respond_stream` leaves tool tasks | Partly real; accept narrower | S |
-| 6 | `on_event` repeats the deltas | Push back on tagging; document the split | XS |
+| 2 | async `workspace_mode` | Accept narrower: a per-call `mode=` on `kernel_for`. Built | done |
+| 3a | a Kernel URL for shared workspaces | Accept. Built (`shared_kernel_url`) | done |
+| 3b | a host Kernel that works across event loops | Accept narrower: route `.kernel` through the loop-aware cache with a pass-through view. Not started; planned separately | M |
+| 4 | a host-built `Agent` | Push back on a ready `Agent`; most of the need is covered today; the narrow gap (`openai_client=`) is built | done |
+| 5 | cancelling `respond_stream` leaves tool tasks | Real, including a skill sub-agent. Built | done |
+| 6 | `on_event` repeats the deltas | Push back on tagging; the split is documented | done |
 | 7 | `compact()` at turn end | Later; needs their need stated against the session they hold | S |
 | 8 | openai-agents 0.23+ | Report only; no bump needed | none |
 | 9 | resume a started run | Later; no plan exists | L |
@@ -40,7 +40,11 @@ Verdict: accept narrower. `kernel_for(workspace_id, *, mode=None)`: the host awa
 Both are true. `.kernel` builds one `KernelClient` and caches it on the layer (`_kernel_client`); a connection pool belongs to the loop that first used it, so a second `asyncio.run` in a worker reuses a pool bound to a closed loop. `kernel_for` already solved this: `WorkspaceKernels` keyed by running loop, then URL, with idle eviction.
 
 - **3a, a separate shared URL.** `kernel_for` serves a shared workspace from `kernel_url`, the same URL `.kernel` uses. Accept: `ClientLayer(shared_kernel_url=)`, defaulting to `kernel_url`, so existing hosts change nothing. Size XS.
-- **3b, a loop-aware host client.** Accept narrower. Returning a cached per-loop client from `.kernel` as is would let the cache's idle eviction (900 s) and cap close a client a long-lived holder still has: `kernel_model` and the expert discovery take `ctx.runtime.kernel` and keep it. `ScopedKernel` is the right shape (it asks the cache on every call) but it adds workspace headers and raises `WorkspaceScopeError` for a method that cannot carry them, which `call_tool` cannot; so the host view needs a pass-through variant with no headers. Then `.kernel` returns that view when `kernel_url` is set; the mock fallbacks stay as they are. Risk: `.kernel` is the most-used property in the layer, so the work includes checking every holder (`mcp/kernel_tools`, `agents/kernel_model` and `experts/discovery/default` take `ctx.runtime.kernel`; whether they keep it past one call was not checked) and a test that two `asyncio.run` calls each get a working client. Size M. Until then Juno's per-loop `KernelClient` workaround is sound.
+- **3b, a loop-aware host client (not started).** Accept narrower, as its own item. The sketch:
+  1. A `HostKernel` view in `clients/kernel_workspace_view.py` beside `ScopedKernel`: it holds `resolve: () -> KernelClient` and no headers, and forwards every attribute and call to the resolved client. `ScopedKernel` cannot serve: it adds workspace headers and raises `WorkspaceScopeError` for a method with no `request_headers`, which `call_tool` is.
+  2. `ClientLayer.kernel` returns `HostKernel(lambda: self._kernels().get(self._kernel_url))` when `kernel_url` is set, so the client is per running loop and per URL through the same `WorkspaceKernels` cache `kernel_for` uses; the mock and import-failure fallbacks keep their current single object. `_kernel_client` and the close path at the end of the layer move to the cache.
+  3. A host Kernel and a shared Kernel at one URL share one client; at different URLs (3a) they are two.
+  Eviction risk, the reason it is M and not S: the cache closes a client after `KERNEL_CACHE_IDLE_SECONDS` (900 s) with no call, and above `KERNEL_CACHE_MAX_WORKSPACES` (32) per loop. A plain cached client returned from `.kernel` would be closed under a long-lived holder (a service that keeps `ctx.runtime.kernel` for the process). The view avoids this by asking the cache on every call, as `ScopedKernel` does, but then identity changes: `layer.kernel is layer.kernel` holds, a held reference is the view and not a `KernelClient`, so `isinstance(..., KernelClient)`, `kernel_client._raw_client` and similar reads on a holder break. Before building: grep every holder (`mcp/kernel_tools`, `agents/kernel_model`, `experts/discovery/default`, Plato and the consumers; whether they keep it past one call was not checked), decide whether the view forwards `__class__`-style checks or the holders change, and give the host client a longer idle limit or none (it is the layer's main client, not a per-workspace one). Tests: two `asyncio.run` calls each get a working client; a held view still works after the idle limit retired its client; `close()` on the layer closes the host client of every loop. Until it lands, a per-loop `KernelClient` built by the consumer is a sound workaround.
 
 ## 4. A host-built `Agent`
 
@@ -57,26 +61,21 @@ What already covers the stated needs, all on 2.7.7:
 | a gateway client | the AI Gateway route (`use_gateway`, host-supplied route), which swaps the client under the same wrappers |
 | the model object | `RunConfig.model` or `model_provider` (an Agents SDK feature) |
 
-One gap remains that is narrow: a host that has its own `AsyncOpenAI` (its gateway client) and wants japes to build the model on it with retry, tier and metering intact. `resolve_model` already takes `openai_client=`, but `AgentExecutionService` builds its `OpenAIProvider` from the key and the route only. Recommend: `AgentExecutionService(openai_client=)` handed to the provider, which then resolves models on it. That is the smallest extension that keeps the LLM layer in the path. Size S. Not built, as asked.
+One gap remains that is narrow: a host that has its own `AsyncOpenAI` (its gateway client) and wants japes to build the model on it with retry, tier and metering intact. `resolve_model` already takes `openai_client=`, but `AgentExecutionService` builds its `OpenAIProvider` from the key and the route only. Recommend: `AgentExecutionService(openai_client=)` handed to the provider, which then resolves models on it. That is the smallest extension that keeps the LLM layer in the path. Built as `AgentExecutionService(openai_client=)`; Anthropic and Gemini providers were left (not asked for; Claude through the gateway uses the gateway's client).
 
 If a ready `Agent` is still wanted after that, the cost is explicit: it would be an opt-in `agent_factory` documented as outside metering, cost and the governance hooks, and I would not recommend it.
 
-## 5. Cancelling `respond_stream`
+## 5. Cancelling `respond_stream` (built)
 
-`respond_stream` has no cancellation handling: no `result.cancel()`, no wait for the run's tasks, no `finally` around the stream loop. Repro on openai-agents 0.24 (the lock) with a scripted model and a 0.5 s async tool:
+Real, and the sub-agent case reproduces. The Agents SDK's streamed result, when its consumer is cancelled, cancels its tasks but returns without awaiting them ("queue-wait cancellation should return without awaiting long-running tasks"), and japes did not wait either. Repro on openai-agents 0.24 with a scripted model and a 0.5 s async tool, directly and through a skill sub-agent: the log read `tool started`, `consumer ended`, `tool cancelled`, so the tool outlived the turn by a window in which it could still write.
 
-- Cancelling the consuming task cancels the tool, but after the consumer has already returned: the log reads `tool started`, `consumer ended`, `tool cancelled`. So there is a window in which the turn is over and the tool is still running, which is the report's symptom for a tool that writes.
-- A tool that swallows `CancelledError`, and a sync tool run in a worker thread, cannot be cancelled by asyncio at all (asyncio's rule, not reproduced here).
-- Closing the generator with `aclose()` between events was inconclusive in the repro (the tool finished before the next event arrived).
-- A skill sub-agent reached through `as_tool` was not reproduced: Juno's report says it keeps going, and ours shows an async tool is cancelled. A repro from Juno with their skill would settle it.
-
-Accept narrower: in the streaming agentic run (the generator around `Runner.run_streamed`), on `GeneratorExit` or `CancelledError` call `result.cancel()` and await the run's task (shielded, with a named bound) before leaving, so that when `respond_stream` returns or raises no run task of that turn is left. This closes the window; it cannot stop a thread. Size S, with two tests (consumer cancel, generator close) that fail on the current code through the log order above.
+Fix: the two streamed runs (`respond_stream` and the streamed-reasoning run) end the run in a `finally` (`_settle_run`): when the run task is still going it is cancelled and awaited, for at most `RUN_SETTLE_SECONDS` (5 s), with a warning if it does not end. A finished run is left alone. Tests: the cancelled consumer returns only after `tool cancelled` (direct tool and skill sub-agent; both fail on the old code), the bound with a stand-in run that never ends, a finished run not cancelled, and an uncancelled stream unchanged. The blocking `respond` already ended its tools first (same log, pinned by a test), so it needed nothing. Limits, stated in the guide: a tool that ignores cancellation (a call blocked in a worker thread) cannot be stopped by asyncio and is not waited for beyond the bound; `aclose()` between events takes the same path as a cancel and was not exercised separately.
 
 ## 6. `on_event` and the deltas
 
 By design (2.7.7 record): `on_event` is a tap on the Agents SDK run, so it sees every raw event including the text deltas, while `respond_stream` also yields its own text events. A consumer that reads both counts the tokens twice, and one that reads only `on_event` misses text the run did not produce: a guardrail block, a card question. The follow-up run that turns a prose question into a card is not streamed to `on_event`; that is documented in the 2.7.7 entry and intended (it is not the user-visible run).
 
-Push back on tagging each delta. The raw events are the Agents SDK's, and wrapping them with a source is the wider event type 2.7.7 chose not to add. What is missing is a sentence in the docs: read text from the events `respond_stream` yields and use `on_event` for tool, reasoning and agent-update events. Accept that sentence in the docstring and the interactive guide. Size XS.
+Push back on tagging each delta. The raw events are the Agents SDK's, and wrapping them with a source is the wider event type 2.7.7 chose not to add. What is missing is a sentence in the docs: read text from the events `respond_stream` yields and use `on_event` for tool, reasoning and agent-update events. The sentence is in the `respond_stream` docstring and in `docs/AGENT_TURNS.md` (a streaming section). Built.
 
 ## 7. Compaction between turns
 
