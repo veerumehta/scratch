@@ -11,7 +11,7 @@ extraction cases at `95828c6`. Per slice:
   not by predicate alone, because a predicate-keyed first-wins merge of the shipped seed ontology with itself changed its digest, and the closure's resolver keys
   relationships by predicate with the last row winning while `Vocabulary.relationship` returns the first (finding 1 below; read in the code,
   the shared predicates of the seed were not counted).
-- **B: not built yet** (B1 to B4 as in "Stage B").
+- **B1: built** (`pipelines/document/prose_vocabulary.py`): turn, `ConceptExtractor`, `ScriptedConceptExtractor`, `ingest, segment, extract, propose, decide, merge, finalize` and the registry entry. Two departures from "Stage B": ingest takes `turn.documents` (objects with text and a name) only, because a `DocumentResult` carries no text of its own and reading a folder or the Hub stays the caller's step; and `extract` and `segment` reuse `policy.extract`'s steps as planned. **B2 to B4: not built yet.**
 - **Multiple domains and ranges per property (option 2 below): approved as a design, not requested for 2.7.8, not built. Finding 1 stays open.**
   A and B do not depend on it: merge keeps one row per (predicate, source), exactly what `from_pack_ontology` writes, so a later change to
   lists on one row (`domains`, `targets`) can fold rows of one predicate without any A or B code assuming either shape; B proposes
