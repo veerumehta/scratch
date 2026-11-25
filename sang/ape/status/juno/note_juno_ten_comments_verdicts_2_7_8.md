@@ -24,10 +24,10 @@ The family, as the plan asked: every `_pages` caller (agents, tools, steps, tool
 
 - `source="native"` is one request (`_Service._whole`), and the caller's `skip` and `limit` are applied to the answer. A warning says `query`, `orderby` and `include_deleted` are ignored by Kernel.
 - `_pages` stops on a page equal to the one before it (any route that ignores `skip`), and logs it.
-- `source="all"`: Kernel applies `skip` and `limit` to each source, so a merged page can exceed the size asked for. The old loop yielded past `limit` there; it now stops at `limit`.
+- `source="all"`: Kernel applies `skip` and `limit` to each source, so `skip` and `limit` are per source there and a window holds up to `limit` tools of each. Every item of a page is yielded; cutting a page at `limit` would drop items that no window sees again (a first version did, and a review caught it).
 - `StubKernel` lists native tools as Kernel does (non-deleted, unordered).
 
-Five of six new tests fail on the old code; the sixth (all sources, no limit) guards the termination rule.
+Four of the new tests fail on the old code; the two-window test on `source="all"` and the no-limit test guard the all-source rules.
 
 ## 2. `workspace_mode` is sync, Juno's lookup is async
 
