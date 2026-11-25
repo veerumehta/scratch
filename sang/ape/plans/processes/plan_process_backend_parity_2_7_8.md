@@ -8,7 +8,7 @@ The plan author may read and update this section; implementers append one dated 
 
 - 2026-11-24 drafted when `ProcessReader` shipped for Flowable only (2.7.7, `16944763`) and the Temporal backend shipped tested against a stand-in client only.
 - 2026-11-24 conductor reader added (C1) after the user asked for symmetry across backends; the plan covers all three backends.
-- 2026-11-24 C1 landed in v277 (`9753125c`): history, steps and definition over the case run service. The plan's open choice on steps resolved as the Trace's steps in sequence plus the waiting checkpoint as the open step; the run journal is not read.
+- 2026-11-24 C1 landed in v277 (`5571ec93` (v278-packs)): history, steps and definition over the case run service. The plan's open choice on steps resolved as the Trace's steps in sequence plus the waiting checkpoint as the open step; the run journal is not read.
 
 ## Goal
 
