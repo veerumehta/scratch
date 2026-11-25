@@ -1,10 +1,22 @@
 # Prose to vocabulary: additive Vocabulary fields, an LLM extraction pipeline, and an RDF bridge (staged, no release target)
 
-**Status:** plan for the user to review, 2026-11-24 (sonnet-runtime, via opus-xrepo). Nothing here is built, and no code is committed for it. The K9
-absorption is "eventual" by the user's word, so there is no release pressure: the stages are ordered by dependency and value. Sources read:
-`fabric/graph/vocabulary.py`, `fabric/graph/proposal.py`, `pipelines/document/vocabulary_build.py`, `pipelines/policy/extract.py`,
-`pipelines/catalog.py`, K9's `docs/JAPES_MIGRATION_PLAN.md` (spike, "Phase 2 reassessment", baseline) and its two extraction cases at `95828c6`.
-Not run: nothing live; the one thing measured is the digest check in "A, finding 1" (a 6-line script, no model).
+**Status** (updated 2026-11-25, sonnet-runtime): stages A and B are approved for 2.7.8 (user, via opus-xrepo); stage C needs the user's typed figure and
+is not in scope; stage D and the rest of K9's list are not now. Sources read: `fabric/graph/vocabulary.py`, `fabric/graph/proposal.py`,
+`pipelines/document/vocabulary_build.py`, `pipelines/policy/extract.py`, `pipelines/catalog.py`, K9's `docs/JAPES_MIGRATION_PLAN.md` and its two
+extraction cases at `95828c6`. Per slice:
+
+- **A: built** (one commit on `v278`): `label`/`iri` on `Concept` and `Relationship`, `Vocabulary.imports` and `annotations`, all outside the
+  digest; `Vocabulary.merge(*others) -> VocabularyUnion` with `MergeConflict`; `from_pack_ontology` reads `label` and `iri` (it does not read
+  `imports` or `annotations`: nothing authored carries them yet). One design fact from the build: merge keys relationships by (predicate, source),
+  not by predicate alone, because a predicate-keyed first-wins merge of the shipped seed ontology with itself changed its digest, and the closure's resolver keys
+  relationships by predicate with the last row winning while `Vocabulary.relationship` returns the first (finding 1 below; read in the code,
+  the shared predicates of the seed were not counted).
+- **B: not built yet** (B1 to B4 as in "Stage B").
+- **Multiple domains and ranges per property (option 2 below): approved as a design, not requested for 2.7.8, not built. Finding 1 stays open.**
+  A and B do not depend on it: merge keeps one row per (predicate, source), exactly what `from_pack_ontology` writes, so a later change to
+  lists on one row (`domains`, `targets`) can fold rows of one predicate without any A or B code assuming either shape; B proposes
+  relationships as (predicate, source, target) rows and categorizes against `vocabulary.satisfies`, which a list-valued row would keep.
+- C: waits for the user's figure (1.00 USD, "Decisions" 5). D: later.
 
 ## What K9 needs, in one paragraph
 
