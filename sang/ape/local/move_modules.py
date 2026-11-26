@@ -70,11 +70,28 @@ def main() -> None:
     dotted = re.compile(rf"(?<![\w.]){re.escape(root)}\.({alternation})(?!\w)")
     pathform = re.compile(rf"(?<![\w/]){re.escape(root_path)}/({alternation})\.py\b")
 
+    # The path without its leading package (``pack/lint_runs.py``), as a test that lists modules relative to the SDK root writes it.
+    short_root = root_path.split("/", 1)[1] if "/" in root_path else root_path
+    shortform = re.compile(rf"(?<![\w/.]){re.escape(short_root)}/({alternation})\.py\b")
+
+    def to_short(match: re.Match) -> str:
+        return f"{short_root}/{table[match.group(1)].replace('.', '/')}.py"
+
     def to_dotted(match: re.Match) -> str:
         return f"{root}.{table[match.group(1)]}"
 
     def to_path(match: re.Match) -> str:
         return f"{root_path}/{table[match.group(1)].replace('.', '/')}.py"
+
+    # ``from <root> import old [as alias]`` (one name, on its own line): the module is imported under its old name, so a
+    # caller's ``old.attr`` keeps working.
+    through_package = re.compile(rf"^([ \t]*)from {re.escape(root)} import ({alternation})(?: as (\w+))?[ \t]*$", re.MULTILINE)
+
+    def to_through_package(match: re.Match) -> str:
+        package, _, module = table[match.group(2)].rpartition(".")
+        alias = match.group(3) or match.group(2)
+        name = module if alias == module else f"{module} as {alias}"
+        return f"{match.group(1)}from {root}.{package} import {name}"
 
     changed = 0
     for path in tracked_text_files(repo):
@@ -84,12 +101,17 @@ def main() -> None:
             text = path.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):
             continue
-        rewritten = pathform.sub(to_path, dotted.sub(to_dotted, text))
+        rewritten = shortform.sub(to_short, pathform.sub(to_path, dotted.sub(to_dotted, text)))
+        rewritten = through_package.sub(to_through_package, rewritten)
         if rewritten != text:
             path.write_text(rewritten, encoding="utf-8")
             changed += 1
     print(f"rewrote {changed} files")
 
+    new_alternation = "|".join(re.escape(n) for n in sorted(table.values(), key=len, reverse=True))
+    new_names = re.compile(rf"{re.escape(root)}\.(?:{new_alternation})(?!\w)|{re.escape(root_path)}/(?:{new_alternation.replace(chr(92) + '.', '/')})\.py\b")
+    packages = "|".join(re.escape(p) for p in sorted({n.rpartition(".")[0] for n in table.values() if "." in n}))
+    package_import = re.compile(rf"{re.escape(root)}\.(?:{packages}) import ") if packages else None
     problems: list[str] = []
     for path in tracked_text_files(repo) + [repo / root_path / (new.replace(".", "/") + ".py") for new in table.values()]:
         if not path.exists():
@@ -98,7 +120,11 @@ def main() -> None:
             text = path.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):
             continue
-        if dotted.search(text) or pathform.search(text):
+        # A new name can start with an old one (``pack.catalog`` is the package of ``pack.catalog.core``): drop the new names first.
+        residue = new_names.sub("", text)
+        if package_import is not None:
+            residue = package_import.sub("", residue)
+        if dotted.search(residue) or pathform.search(residue) or shortform.search(residue):
             problems.append(f"old name still cited in {path.relative_to(repo)}")
         if path.suffix == ".py":
             try:
