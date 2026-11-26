@@ -5,7 +5,7 @@ Method: japes read on v278 (`agents/interactive/memory.py`, `binding.py`, `respo
 ## Verdicts
 
 - **Part A (headroom in macer):** a small use, not a platform. The SDK can offer the equivalent in its own shape without the dependency; an optional extra only if ML or code-aware compression is wanted later.
-- **Part B (compaction in the SDK):** the SDK already covers more than its consumers use. The real gaps are (1) an explicit, callable compaction for a japes-bound session, (2) a mask policy that keeps the newest exchange intact so the SDK's auto compaction can still match it (the most likely cause of the masked-history skip), (3) a recall handle for what masking, elision and trimming drop, and (4) Anthropic-native context editing. Nothing here is 2.7.8.
+- **Part B (compaction in the SDK):** the SDK already covers more than its consumers use. The real gaps are (1) an explicit, callable compaction for a japes-bound session, (2) a mask policy that keeps the newest exchange intact so the SDK's auto compaction can still match it (the most likely cause of the masked-history skip), (3) a recall handle wired into runs (the store, a head-and-tail compressor and `read_reference` exist in `tools/agent/tool_compression.py` but no run path used them; elision stubs already name the handle), and (4) Anthropic-native context editing. Nothing here is 2.7.8.
 
 ## Part A. What headroom does for macer
 
@@ -17,7 +17,7 @@ Method: japes read on v278 (`agents/interactive/memory.py`, `binding.py`, `respo
 
 **The library (public pages).** `headroom-ai`: a context-compression layer (JSON crusher, code compressor, an optional ML text model, a local cache with a retrieve tool); Apache-2.0; Python 3.11 and up; wheels around 16 MB; pre-1.0 with a release about every two weeks; essentially one maintainer; two public advisories (an MCP server file read and a cross-site WebSocket hijack), neither touching an in-process use of one compressor. Its documentation claims small benchmark deltas and does not state lossless or deterministic guarantees. Macer also noted a dependency conflict (it pulls a router package that pinned an HTTP client range against japes') handled by an override.
 
-**Verdict.** macer's real use is a grep-line folder plus a recall store: about 100 lines, deterministic, no Rust wheel, no fast-moving single-maintainer dependency, no CVE-driven floor. The SDK shape: a **tool-output reducer** interface (a pure function of the output; head and tail, duplicate folding, structured JSON elision) that stores the original under a content-hash handle in a bounded run store, always appends a recall line, is opt-out per agent, and ships a recall tool. A headroom adapter behind that interface is an optional extra if prose or code compression is ever wanted; its differentiators are not what macer uses. Measure before choosing (see the measurement plan).
+**Verdict.** macer's real use is a grep-line folder plus a recall store: about 100 lines, deterministic, no Rust wheel, no fast-moving single-maintainer dependency, no CVE-driven floor. The SDK shape is mostly there: `tool_compression.py` has the compressor interface, a head-and-tail `PreviewCompressor`, a content-hash run store and `read_reference`; what it lacked was a bound on the store, a registered recall tool and a run-path switch. Duplicate folding and structured JSON elision are not built (measured on synthetic data only, see the reducer plan). A headroom adapter behind that interface is an optional extra if prose or code compression is ever wanted; its differentiators are not what macer uses. Measure before choosing (see the measurement plan).
 
 ## Part B. What the SDK has today
 
@@ -34,7 +34,7 @@ Method: japes read on v278 (`agents/interactive/memory.py`, `binding.py`, `respo
 | Cache plumbing | `agents/models.py:534`, `llm/gateway/anthropic_chat.py:59`, `agents/anthropic_native.py:43` | a deterministic `prompt_cache_key`; `cache_control` on the system prompt and the last content block |
 | Accounting | `llm/cost_tracker.py` (cached and cache-write token buckets), per-call tier pricing | cached tokens are priced and visible; context windows live on the model card |
 
-Not in the SDK: Anthropic context editing (tool-result and thinking clearing), Anthropic server compaction, the Anthropic memory tool, OpenAI's explicit compaction trigger, any recall handle, any explicit compact call.
+Not in the SDK: Anthropic context editing (tool-result and thinking clearing), Anthropic server compaction, the Anthropic memory tool, OpenAI's explicit compaction trigger, a run-path switch for tool-output compression (the store, compressor and `read_reference` function exist), any explicit compact call.
 
 ## The two questions from the Juno note (verified on v278)
 
@@ -57,7 +57,7 @@ Not in the SDK: Anthropic context editing (tool-result and thinking clearing), A
 | Observation masking | yes (`OutputMaskPolicy`), view only | Juno, jaci long runs | stable if deterministic and applied to history only | recoverable from the archive, but the model has no handle |
 | Tool-output elision at run time | yes (`run_kit`), stateless | macer-like loops, jaci | shifts the prefix every call near the budget | yes, no handle |
 | Cache-stable trim (slack, remembered drops) | no | long loops | the point of it | yes |
-| Truncation with recall handle | no | macer-like, jaci | stable, append-only | no (recoverable) |
+| Truncation with recall handle | yes (`PreviewCompressor`, `read_reference`); opt-in in `run_agent` | macer-like, jaci | stable, append-only | no (recoverable) |
 | Responses compaction | yes, store-bound | OpenAI-model chat | resets at compaction | yes, opaque |
 | Explicit compact at turn end | partly (the append hook) | Juno | n/a | per strategy |
 | Anthropic server compaction | no | Claude chat | resets once, summary cacheable | yes |
@@ -69,7 +69,7 @@ Not in the SDK: Anthropic context editing (tool-result and thinking clearing), A
 
 1. **Mask policy that leaves the newest exchange intact** (S). `OutputMaskPolicy(keep_after_last_user=True)` as the default, so the SDK's automatic compaction can match the last exchange; test it through a real compaction session on the locked 0.24 and the floor 0.22. Fixes the masked-history skip. Highest value, smallest change.
 2. **Explicit `compact(session_id)`** (S): on `CompactingConversationStore` and a pass-through `InteractiveAgent.compact`, returning the before and after sizes the append hook already logs; for the `responses` strategy, a one-shot forced compaction over the bound session. Placement beside the store.
-3. **Recall handle for reduced content** (M). A **tool-output reducer** interface plus a bounded, content-hash-keyed run store and a recall tool; masking and elision placeholders then name the handle; the reducer is a pure function of the output. Covers Part A's equivalent and gives masking, elision and trimming a way back.
+3. **Recall handle wired into runs** (S). The store, `PreviewCompressor` and `read_reference` exist; the store gets a bound, `read_reference` becomes an agent tool with a capped range, and `run_agent` gets an opt-in switch. Elision placeholders already name the handle. Covers Part A's equivalent.
 4. **Cache-stable run-time trim** (S): remembered drops and a slack setting in `InputFilter` (the idea noted in the lens review).
 5. **Anthropic context editing and server compaction as a policy** (M): a `CompactionPolicy` strategy that sets the beta fields on the native Anthropic path (tool-result clearing with `exclude_tools` and `clear_at_least`; compaction with instructions), logs `applied_edits` and the extra sampling step's usage, and keeps thinking-block rules in one place. Beta, so opt-in.
 6. **Pinning** in the window strategies (S): items a policy marks as never dropped (the system context, a task statement).
@@ -83,7 +83,7 @@ Not in the SDK: Anthropic context editing (tool-result and thinking clearing), A
 ## 2.7.9: take and leave
 
 - **Take:** 1 (mask keeps the newest exchange, with the test through the compaction session), 2 (explicit compact), 4 (cache-stable trim). All S, additive, no new dependency.
-- **Take after a measurement:** 3 (recall handle and reducer) and 5 (Anthropic context editing), because the savings are unmeasured everywhere we looked.
+- **Take after a measurement:** 3 (wiring the existing recall handle; the extra reducer stays deferred) and 5 (Anthropic context editing), because the savings are unmeasured everywhere we looked.
 - **Leave:** a headroom dependency (an adapter later if wanted), pinning, notes tool, retrieval memory, the OpenAI trigger option. Do not build a host-injected-session compaction: it is the host's object.
 
 ## Measurement plan (offline, no spend)
