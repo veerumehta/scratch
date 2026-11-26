@@ -1,20 +1,17 @@
 # Claude session guide
 
-**Last updated**: 2026-10-28. This file is gitignored (a symlink into the scratch repo), local session tracking only (`AGENTS.md` is a symlink to it for Codex). Keep it current
+**Last updated**: 2026-11-26. This file is gitignored (a symlink into the scratch repo), local session tracking only (`AGENTS.md` is a symlink to it for Codex). Keep it current
 by replacing stale lines; git history and `docs/status/stale_claude_md_2026-10-28.md` (the previous 741-line version) are the archive.
 Detail lives elsewhere: `scripts/local/restart/<session>.md` (per-session state), `docs/status/CHANGELOG.md` (what shipped),
 `docs/status/note_local_environment_and_release_flow.md` (workstation setup, release flow, squash mechanics, spend rules).
 
 ## Current state
 
-- **Branches**: 2.6.6 is released: `origin/main` e5c7128e (the squash of dev), `origin/dev` a95556c3 (main recorded, same tree),
-  `origin/plato` cb256157 (the first 2.6.6 squash). Working branch `v2.6.7` (SDK 2.6.7; Plato and client stay 0.2.6), cut from dev with the
-  12 commits that missed the 2.6.6 push; it needs a tree-neutral record of origin/dev before its squash. Local `plato` is stale (refresh at
-  squash time). Dependabot is temporarily disabled by the user; re-enable it now that `main` carries the new lock.
-- **Programme**: Acra on two tracks. The PoC reuses the mortgage app; our track brings the same up on the SDK and Plato (jobs, code,
-  hybrid and both assessment modes, vocabulary layers, versioned bundle compared with Acra's K-Studio sets). Loan-2 end to end has run.
-- **Local services**: Plato :8000 from the pinned worktree, Postgres 17 on :55432, review worktree. Commands, env vars and the
-  never-restart-mid-run rule are in the environment note.
+- **Release**: 2.7.8 (Plato and clients 0.3.8) is squash-merged to `dev` (#133); the `dev` to `main` PR and the tree-preserving records are the user's next steps. Working branch `v279`
+  (worktree `/Users/sangit/src/japes-v279`, off local `plato`, no version bump yet); its scope is `plans/plan_2_7_9_scope.md`. Restart state: `local/restart/opus-xrepo.md`.
+- **Programme**: Acra on two tracks (PoC on the mortgage app; ours on the SDK and Plato). Detail in `scripts/local/restart/<session>.md`.
+- **Local services**: Plato :8000 from the pinned worktree, Postgres 17 on :55432, review worktree. Commands and the never-restart-mid-run
+  rule are in the environment note.
 - **Never**: push, bump a version, or run a provider call on loan files without the user's own approval.
 
 ## Who works on what
@@ -59,8 +56,10 @@ Detail lives elsewhere: `scripts/local/restart/<session>.md` (per-session state)
 
 ## Working principles
 
-Use professional judgment: do not accept every suggestion, push back on tradeoffs, security and performance concerns, offer alternatives.
-The user wants critical thinking, not agreement. When uncertain, give options with pros and cons.
+Use professional judgment: suggestions, including review comments (PR reviewers, bots, the adversarial review) and the user's own, are
+advisory. Check each against our architecture, layering and logic before accepting; push back, or close it in `accepted.md`, when it does
+not fit. Raise tradeoffs, security and performance concerns and offer alternatives. The user wants critical thinking, not agreement.
+When uncertain, give options with pros and cons.
 
 ## Adversarial review
 
