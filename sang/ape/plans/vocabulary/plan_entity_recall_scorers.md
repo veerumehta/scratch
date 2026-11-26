@@ -7,6 +7,7 @@ Tier 3 of `plan_2_7_9_release.md`; source: `status/sibling_parity/note_sibling_l
 The plan author may read and update this section; implementers append one dated line per slice. Newest line last.
 
 - 2026-11-26 drafted; code not started.
+- 2026-11-26 built: `proposal_scorers.py` (EntityRecall, StructuralClassification) registered in `standard_scorers`; the text-window check of the sibling's classification scorer is not taken (it reads raw ontology text, which japes does not hold).
 
 ## Problem
 
@@ -14,12 +15,12 @@ A generated vocabulary (a `ProposalSet`) can be scored today only by a judge mod
 
 ## Proposal
 
-Two pure scorers over a proposal set, following the existing `score(expected=, actual=, context=)` shape that `_ClassificationScorer` and `ScorerResult` use:
+Two pure scorers in `evaluation/proposal_scorers.py`, following the `score(expected=, actual=, context=)` shape of `_ClassificationScorer` and `ScorerResult`:
 
-1. **Entity recall.** `expected` is a list of names, each with optional alternates; `actual` is the proposal set. A name matches a proposal when their token forms are equal after lower-casing, splitting CamelCase and dropping punctuation. Result: recall, the missed names, and a `min_recall` floor the caller sets (the scorer passes or fails against it; no default floor).
-2. **Structural proximity.** `expected` maps an entity to a classification; the scorer follows at most N relationship links from the matched entity (N a parameter, two in the sibling) and passes when a proposal for the classification is within that reach. Links of the subclass or type kind are not followed, so a classification that merely sits above the entity in the hierarchy does not count.
+1. **Entity recall.** `expected` is a list of entries, each a name or a list of alternatives; `actual` is names or a `ProposalSet`. Names compare with case, spaces and punctuation ignored, and an entry is found when some proposed name contains it (not the reverse). Result: recall, the missed entries, and an optional floor the caller sets (none by default: the scorer measures and passes).
+2. **Structural classification.** `expected` maps an entity label to a classification; `actual` is a `ProposalSet` (concepts with descriptions, relationships as links between concepts) or a `links` / `texts` mapping. The entity has the classification when a node mentioning the label reaches a node mentioning the classification within two links, either direction, never through a membership link; names and texts count short of the limit and only names at it; the entity's own mentions of itself never count; a lone word does not match directly after "non".
 
-Both are consumer-neutral: names, links and N come from the case, never from a customer or ontology.
+Means over several runs need no change: `variants` and the stability report already span repeats of one variant, so a scorer's per-case score is averaged there. Both are consumer-neutral: names, links and the hop count come from the case.
 
 ## Verify before building
 

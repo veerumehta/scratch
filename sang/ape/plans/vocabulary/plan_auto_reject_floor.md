@@ -7,6 +7,7 @@ Tier 3 of `plan_2_7_9_release.md`; source: `status/sibling_parity/note_sibling_l
 The plan author may read and update this section; implementers append one dated line per slice. Newest line last.
 
 - 2026-11-26 drafted; code not started.
+- 2026-11-26 built: `AdmissionPolicy.floor()` and `confidence` as a guard value. The re-proposal risk does not exist: `put_set` keeps a decided status and `decide` skips decided proposals; a test now guards it. The per-document cap is not built.
 
 ## Problem
 
