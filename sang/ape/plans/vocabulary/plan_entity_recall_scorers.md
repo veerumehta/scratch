@@ -26,7 +26,7 @@ Means over several runs need no change: `variants` and the stability report alre
 
 - Where scorers register (`evaluation/scorers.py`, `custom_scorers.py`, `trial_scorers.py`) and whether a scorer over a proposal set belongs in the `scorers` family or beside `golden_cases/` (the case schema may need an `expected_entities` field; read `golden_cases/schema.py` first).
 - Whether `golden_cases` already has a recall notion for extraction; the note found none by grep, but the schema was not read in full.
-- The sibling's tokenization and link-following rules are ported in japes' own shape and credited: a credit line after the `Author:` line and a `Co-authored-by` trailer for the author its git log names.
+- The sibling's tokenization and link-following rules are ported in japes' own shape; K9 and jaci are the user's own repos, so the `Author:` line alone stands and the commit has no trailer.
 
 ## Tests
 
