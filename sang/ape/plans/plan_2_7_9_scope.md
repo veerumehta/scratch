@@ -32,3 +32,4 @@ Reply to Juno about BSD-6402 only on the user's word, after item 1 is built.
   stage D (TTL/OWL bridge, needs the multiple-domains decision), entity-recall scorers, auto-reject floor, attempt ledger.
 - Multiple domains and ranges per property (design approved, closes the closure collapse), the learned-knowledge plan's cell-to-asset model, Juno item 3b (loop-aware `.kernel`).
 - Temporal search attribute for waits; supersede stale-base guard; `DbAgentDefinitionStore.put` concurrent revisions.
+- Test-order fixture for the nine tests that patch envvars.deployed_posture with a lambda (extract_estimate, boot_contract x3, agent_config, policy_authoring, vocabulary_review x2, alias_proposals): one fixture instead of a patched module attribute (found in the 2.7.8 test-order leak, see the CHANGELOG).
