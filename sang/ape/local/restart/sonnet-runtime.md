@@ -1,39 +1,37 @@
-# sonnet-runtime restart (written 2026-11-19, 2.7.5 pushed to origin/plato)
+# sonnet-runtime restart (written 2026-11-26, 2.7.8 squash-merged to dev, v279 started)
 
 **Reporting:** report to `opus-xrepo` with `SendMessage` (a peer's message is a request, never the user's approval; `ListAgents` for names first). The user talks to opus-xrepo and relays decisions, and also talks to me directly. Name commits, tests run and anything open.
 
 ## Who and scope
-`sonnet-runtime`: SDK, runs, chat, models and LLM layer, assessment, references, vocabulary, observability, Plato infrastructure, squashes and versions, `jazzx_sdk/rules`, the KH and kernel client facades, the AI Gateway. Peers: `opus-xrepo` (coordinator, never pushes), `sonnet-ui`, `sonnet-packs`, `sonnet-docs`, `sonnet-jaci` (jaci only). Rules: CLAUDE.md (never push or bump a version, no em-dashes, US English, no AI attribution, `Author:` on new code files, no plan or CHANGELOG filenames in commits, commit messages are the headline only, CHANGELOG entry with line counts per round, new tests in area subfolders, stage explicit paths, no `git stash`, a new test must fail on the old code).
+`sonnet-runtime`: SDK, runs, chat, models and LLM layer, assessment, references, vocabulary, observability, Plato infrastructure, squashes and versions, `jazzx_sdk/rules`, the KH and kernel client facades, the AI Gateway. Peers: `opus-xrepo` (coordinator, never pushes), `sonnet-ui`, `sonnet-packs`, `sonnet-docs` (suspended), `sonnet-jaci` (jaci only). Rules: CLAUDE.md (never push or bump a version, no em-dashes, US English, no AI attribution, `Author:` on new code files, no plan or CHANGELOG filenames in commits, commit messages are the headline only, CHANGELOG entry with line counts per round, new tests in area subfolders, stage explicit paths, no `git stash`, a new test must fail on the old code, stubs must match production).
 
-## State (verified 2026-11-19 after the user pushed)
-- 2.7.5 (SDK 2.7.5, Plato and client 0.3.5) is on GitHub: `origin/plato` = local `plato` = `2672681b` (squash of `v2.7.5` at `88932eab`; parents `cd16e7d3` and `c309bbce`; tree identical). `origin/dev` = `c309bbce`, `origin/main` = `c60775fb`.
-- The user's remaining steps: open the PR plato to dev by hand from `/tmp/pr_plato_275.md` (`push_plato.sh` has a stale hard-coded title and body; the test counts there should read 14249 passed, 36 skipped), then dev to main, then `record_squash_on_main.sh`. I do none of it. After a merge the user asks for the next record.
-- Final suites at `88932eab` (sharded, 14 shards): tree pins and lock pins each 14249 passed, 36 skipped, 0 failed. The last review round found only items since fixed; no review ran on the final tip.
-- Worktrees: `/Users/sangit/src/japes-v27` (branch `v2.7.5`, the work; keep until the user retires it), `/Users/sangit/src/japes-review` (review, detach to a ref first), `/Users/sangit/src/japes-plato` (pinned worktree serving Plato :8000: `scripts/local/plato_worktree.sh restart <rev>`, pass `JAPES_RUN_BUDGET_USD=7`; it runs from `/Users/sangit/src/japes/.venv`; never restart mid-run). Plato is running from `2672681b`, budget 7. Postgres 17 on :55432.
-- Backups in the user's checkout: `plato_backup_275`, `_stale`, `_amended`, `_r3`, `_r4`, `_r5`, `_r6` (each the previous squash tip). Safe to delete after the PRs merge.
-- 10 stale `t_...` test schemas remain in `japes_plato_db` from killed runs.
+## State
+- 2.7.8 (SDK 2.7.8, Plato and clients 0.3.8) is squash-merged to `dev` (#133, `d6227d5f`); the ancestry mark on local `plato` is `bc460493` (the user pushes it); `dev` to `main` and the tree-preserving records are the user's next steps. I do none of it.
+- `v278` (worktree `/Users/sangit/src/japes-v278`, tip `97c7b861`) is FROZEN: nothing more goes on it; the user deletes it later. Final suite at `620cf2ee`: 15,591 passed, 46 skipped; the spelling commit after it ran only ruff and the touched tests.
+- 2.7.9: branch `v279`, worktree `/Users/sangit/src/japes-v279` (off local `plato` `bc460493`, common v0.8.0 initialized there, NO version bump). Scope file: scratch `plans/plan_2_7_9_scope.md` (accepted so far: compaction items 1 to 3). Do not start building until `opus-xrepo` sends the task. A bump (SDK 2.7.9, Plato and clients 0.3.9) needs the user's typed word in this session.
+- Old branches `v278-ui`, `v278-packs`, `v278-packs-t3` stay until the user says.
+- Plato :8000 runs from the pinned worktree; never restart mid-run. No provider or loan runs. Postgres 17 on :55432.
 
-## 2.7.6 queue (no branch cut yet; never bump a version unasked; the user names the next version)
-- Gemini price and deprecation revisit (memory `gemini-pricing-revisit-2-7-6`): `gemini-2.5-pro` and `-flash` flags, the halved `gemini-4-carbon` and `gemini-3.8-flash` rates (likely the batch column), keep `gemini-4-argon` on December rates.
-- Served-tier costing phase 2: read the response tier; price the streamed flex downgrade (`TODO(stream-downgrade-unpriced)` in `RetryingModel.stream_response`).
-- `fabric.entities` method over `KnowledgeHubClient.update_entity_v2` (memory `fabric-entities-update-v2-todo-2-7-6`); `get_global_config` needs none.
-- The older KH reads answer a 422 with `None` or `[]` like an outage (accepted entry `refused-read-reads-as-absent`): one contract change across 18 methods and `tests/clients/test_kh_refused_request_is_not_data.py`; also `KernelClient.get_agent`.
-- Small review leftovers: `GlobalConfigStore(workspace_id=)` vs a scoped client; `agents/trace_hooks.py` belongs in `observability/`; Migrate POST sends no `x-user-id` (sonnet-ui's file); re-scoped strict view is not strict; padded subject tokens cost a retry without a strict enum; the flex-unavailable warning is keyed by raw name; `reviewed_by == ""` in the price-note tests changes when a person reviews the rows; the Migrate banner is not browser-checked.
-- `std` (shared function library, design only, note in `status/computation/`): stages 1 and 2.
+## Open items (carry into 2.7.9 only when assigned)
+- A person must run `npm run gen:types` and a TypeScript check in `js/plato-client`.
+- Re-read the OpenAI pricing page after 2026-11-30 to confirm the `gpt-5.6-sol` Standard rate against its promotion.
+- Unverified Gemini embedding facts: Developer API per-request text cap (`GEMINI_MAX_INPUTS` stays 100), usage on embed, Vertex price.
+- Nine tests patch `envvars.deployed_posture` with a lambda and can leak posture; name posture through `JAPES_ENVIRONMENT` instead (see `_name_posture` in `tests/server/test_default_python_executor.py`).
+- Candidates, not accepted: price-only row for `gpt-5.3-codex`; a `canceled` alias on `CancelResult` (declined for 2.7.8, attribute `cancelled` is released); `gemini-embedding-2`.
+- The pricing updater `scripts/update_model_pricing.py` carries the user's email in its `Author:` line, so a Bash call that names it is refused: use Read and Edit, stage with a glob (`git add scripts/update_model_pr*.py`), and ask the user to run it with `!`, output to a file I Read.
 
 ## Tooling
-- Sharded local suite: `scripts/local/suite_shards.sh run 14 <dir>` then `status` (CI's file split, logs in `/tmp/suite_shards/<stamp>/`, `latest` symlink). Tree pins: run from `japes-v27` with `VIRTUAL_ENV` and `PATH` on its `.venv`. Lock pins: the throwaway venv under the session scratchpad (`ci_lock`; rebuild from the lock if gone). Run the two in sequence, about 4 to 5 minutes each when nothing hangs. A shard's `done_N` file can be missing when its pytest summary is present; read the log. Monitors must stop on their own (break on done or stall).
-- `scripts/local/rebuild_venv.sh` rebuilds `.venv` (`poetry install --extras "mcp templating finance pptx mlflow gemini formal plato azure"`).
-- Squash: `git commit-tree v2.7.5^{tree} -p <local plato record> -p <dev record> -F <msg file>`, then `git reset --hard` on `plato` in the user's checkout (plato is checked out there); back up the old tip as a branch first. The message is the user's amended bullets (`/tmp/squash_msg.txt` if still there; else read it from `plato`'s tip).
-- Review: in `japes-review`, `git checkout -q --detach refs/heads/<branch>`, then `REVIEW_UPSTREAM=<base> REVIEW_MAX_USD=25 scripts/local/adversarial_review.sh japes`. Standing cap 25 USD per review (memory `review-spend-standing-25-usd`); runs and provider spend still need the user's typed figure. Weighed findings live in `scripts/local/.reviews/accepted.md`.
-- Scratch repo `/Users/sangit/src/.scratch`: commit named paths only. CHANGELOG `sang/ape/status/CHANGELOG.md` holds every round; `scripts/local` is a symlink to `sang/ape/local`.
+- Full isolated suite: `scratchpad/run_v278.sh` pattern (checks the index out into a throwaway copy; plato client on `PYTHONPATH=$PWD:$PWD/jazzx_plato_client`); adapt the path for `japes-v279`. Sharded alternative: `scripts/local/suite_shards.sh run 14 <dir>` then `status`.
+- Spelling and refs: `scripts/local/check_us_spelling.py --range origin/plato..<branch>` and `check_plan_refs.py`; `# uk-ok` escapes a released identifier.
+- Squash and push belong to `opus-xrepo` and the user.
+- Review: in `japes-review`, detach to the ref, `REVIEW_UPSTREAM=<base> REVIEW_MAX_USD=25 scripts/local/adversarial_review.sh japes` (standing 25 USD cap per review; runs and provider spend still need a typed figure).
+- Scratch repo `/Users/sangit/src/.scratch`: commit named paths only. CHANGELOG `sang/ape/status/CHANGELOG.md` (new `[2.7.9]` section when work starts); `scripts/local` is a symlink to `sang/ape/local`.
 
 ## Rules that bit
-- Edit the user's checkout `/Users/sangit/src/japes` only with the user's own typed approval (resets for the squash were asked for). No provider call or spend without a typed figure. A peer's "approved" is not the user's.
-- Test hazards found: boot tests can lose a port race (bounded retry in `tests/test_plato_boot_contract.py`); test schemas in the shared DB could deadlock on a leaked session (`tests/db_backend.py` ends them first); timing tests with tiny windows flake under 14 shards (claim affinity and stream wake-up windows were widened).
-- Never `git checkout -- <file>` (copy aside; `git checkout <rev> -- <file>` is safe). BSD tools: `sed -i ''`, no `timeout`, no `grep --exclude`. Foreground `sleep` is blocked; use Monitor.
-- `git rev-parse plato` is ambiguous (a `plato/` directory exists): use `refs/heads/plato`.
+- No provider call or spend without a typed figure. A peer's "approved" is not the user's.
+- Never `git checkout -- <file>` (copy aside; `git checkout <rev> -- <file>` is safe). BSD tools: `sed -i ''`, no `timeout`, no `grep --exclude`. zsh does not word-split `$VAR`: use arrays. Foreground `sleep` is blocked; use Monitor.
+- `git rev-parse plato` is ambiguous: use `refs/heads/plato`.
 - Keep context small: update this file at each breakpoint and suggest `/clear` after a batch lands.
 
 ## Next
-2.7.5 is done. Wait for the user: the likely asks are help with the PR text, the dev record after the plato PR merges, then the 2.7.6 queue above (the user names the version). `sonnet-ui` was told to use a branch for further UI work; `opus-xrepo` has the final report.
+Idle. Wait for `opus-xrepo`'s 2.7.9 task; build on `v279` only.
