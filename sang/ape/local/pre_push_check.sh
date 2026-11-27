@@ -37,6 +37,10 @@ set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
+# The suite run prints each failing test's id as it fails (scripts/local/prepush_failures.py),
+# besides the -rfs summary at the end.
+PREPUSH_PLUGINS="$(git rev-parse --show-toplevel)/scripts/local"
+
 if [[ "${JAPES_SKIP_PREPUSH:-}" == "1" ]]; then
     echo "pre-push: skipped (JAPES_SKIP_PREPUSH=1)"
     exit 0
@@ -48,6 +52,17 @@ fi
 PUSH_REFS=""
 [[ -t 0 ]] || PUSH_REFS=$(cat)
 export PUSH_REFS
+
+# A push that changes only handoff/ files (the shared cloud channel) has nothing to check.
+if [[ -n "$PUSH_REFS" ]]; then
+    only_handoff=1
+    while read -r _ lsha _ rsha; do
+        [[ "$rsha" == 0000000000000000000000000000000000000000 ]] && { only_handoff=0; break; }
+        files=$(git diff --name-only "$rsha" "$lsha") || { only_handoff=0; break; }
+        [[ -n "$files" ]] && ! grep -qv '^handoff/' <<<"$files" || { only_handoff=0; break; }
+    done <<<"$PUSH_REFS"
+    if (( only_handoff )); then echo "pre-push: only handoff/ files changed, nothing to check"; exit 0; fi
+fi
 
 # Every step checks the pushed commit, not whatever is checked out: a ref whose tree differs from
 # a clean HEAD (another branch, or uncommitted edits in the tree) is re-run here in a throwaway
@@ -109,7 +124,7 @@ done
 
 # CI's extras, verbatim from tests.yml. mlflow/litellm/gemini/streaming/azure are deliberately out
 # there, so a test needing one of them skips in CI and may well run here.
-CI_EXTRAS="mcp templating finance pptx mlflow gemini formal plato azure"
+CI_EXTRAS="mcp templating finance pptx mlflow gemini formal plato azure ontology"
 # Repo the Dependabot alerts are read from (step 2c).
 REPO_SLUG="JazzX-LLC/japes"
 fail=0
@@ -363,15 +378,15 @@ PY
             echo "  pinning: $pins"
             python -m pip install -q --target "$SHIM" --no-deps $pins || { echo "  FAIL  could not install pins"; exit 1; }
             # Prepended, never replaced: the throwaway worktree puts its own tree and client on PYTHONPATH.
-            PYTHONPATH="$SHIM${PYTHONPATH:+:$PYTHONPATH}" python -m pytest -q -rfs || fail=1
+            PYTHONPATH="$SHIM:$PREPUSH_PLUGINS${PYTHONPATH:+:$PYTHONPATH}" python -m pytest -q -rfs -p prepush_failures || fail=1
             rm -rf "$SHIM"
         else
             echo "  local already matches the lock; running normally"
-            python -m pytest -q -rfs || fail=1
+            PYTHONPATH="$PREPUSH_PLUGINS${PYTHONPATH:+:$PYTHONPATH}" python -m pytest -q -rfs -p prepush_failures || fail=1
         fi
     else
         say "3/4  pytest -q -rfs"
-        python -m pytest -q -rfs || fail=1
+        PYTHONPATH="$PREPUSH_PLUGINS${PYTHONPATH:+:$PYTHONPATH}" python -m pytest -q -rfs -p prepush_failures || fail=1
     fi
 fi
 
