@@ -1,12 +1,13 @@
 # plan_acra_declared_reads_and_types
 
-Author: Virendra Mehta · 2026-11-20 · Status: not started; no spend until the user types a figure for the measuring round
+Author: Virendra Mehta · 2026-11-20 · Status: on hold; undeclared names are not the main cause of the low independent-case agreement; no spend, no new round until the mismatch breakdown arrives
 
 ## Status and modifications
 
 The plan author may read and update this section; implementers append one dated line per slice (what landed, the commit, anything the plan got wrong). Newest line last.
 
 - 2026-11-20 drafted from the acra-regen-8 re-measure. It is slice A4 and A5 of `plan_acra_measured_code_generation_loop.md` made concrete for the fields code writers invent.
+- 2026-11-22 acra-regen-10 (seed template, 56 dotted reads, 0.142 USD): independent cases 312 of 795 (39%, before the case-key check), own cases 378 of 427. The undeclared-read count was measured against the wrong list and is withdrawn as a lever; D2 and D4 wait for the read-only mismatch breakdown.
 
 ## Goal
 
@@ -14,7 +15,7 @@ A generated rule reads only fields the pack declares, each with a type, so a cas
 
 ## What was measured (acra-regen-8, seed 0.3.1, no spend for this count)
 
-- 41 of 79 python rules read at least one field the template's `reads` does not declare (regen-7b: 39 of 77). 23 distinct undeclared names.
+- 41 of 79 python rules had a stored read outside the template yaml's `reads` list (regen-7b: 39 of 77). That list is the wrong reference: the stored reads are vocabulary-bound (the draft template rebinds `reads` to the chain layers plus aliases, so bare names such as `dscr` and `credit_score` are declared). Against the union of stored reads, case contexts name undeclared fields in about 6 of 78 rules (regen-10). The 23-name sort below is kept as an inventory of names, not as a cause.
 - The 23 sort three ways:
   - **In the case schema but not in the template's reads (9):** `ltv_percent`, `cash_in_hand_usd`, `product_type`, `arm_index_type`, `arm_initial_cap_percent`, `arm_periodic_cap_percent`, `arm_lifetime_cap_percent`, `arm_margin_percent`, `subordinate_financing_type`. Declaring them is a template edit; no schema change.
   - **A declared field under another name (6 of the 14 not in the schema):** `amount_usd` and `amount` for `total_loan_amount_usd`, `purpose` for `loan_purpose`, `citizenship` for `citizenship_status`, `occupancy` for `occupancy_subtype`, `dscr` (a derived figure, see below). The writer was not shown, or ignored, the declared name.
@@ -64,3 +65,4 @@ Open: why an undeclared key reaches the stored `reads` today although `_checked`
 - Adding raw fields to the schema or document types (extraction-inputs plan, sonnet-docs and sonnet-jaci).
 - Widening the std helpers to read text (decided number-only).
 - A cases-only measure and the three stored mismatch counts (SDK change, sonnet-runtime).
+- Open schema question (for a later round): code and cases use `party_type` (INDIVIDUAL or ENTITY) where the schema has `Borrower.entity_type` (compared with lowercase `individual`). It is not a declared read; a name alias would not align the values. Decision 2026-11-22: `aliases.yaml` stays Acra's real terms, so no `amount` alias; `amount` is a normalizer matter.

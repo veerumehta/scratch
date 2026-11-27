@@ -1,0 +1,88 @@
+copied 30 files from acra-regen-8 into acra-regen-9
+set reads (56), units and types from jtbd_template_declared_reads.yaml
+job run 0dc7701607cb427e95286391ba649a4d for acra-standard
+job run 9bd3cde2635a4db3948c08f8e1b62531 for acra-platinum
+  run 0dc77016 still running after 125s: 0 proposed so far, $0 spent
+  run 0dc77016 still running after 245s: 1 proposed so far, $0 spent
+  run 0dc77016 still running after 365s: 3 proposed so far, $0 spent
+  run 0dc77016 still running after 485s: 4 proposed so far, $0 spent
+  run 0dc77016 still running after 605s: 6 proposed so far, $0 spent
+  run 0dc77016 still running after 725s: 7 proposed so far, $0 spent
+  run 0dc77016 still running after 845s: 8 proposed so far, $0 spent
+  run 0dc77016 still running after 965s: 9 proposed so far, $0 spent
+  run 0dc77016 still running after 1086s: 10 proposed so far, $0 spent
+  run 0dc77016 still running after 1206s: 11 proposed so far, $0 spent
+  run 0dc77016 still running after 1326s: 12 proposed so far, $0 spent
+  run 0dc77016 still running after 1446s: 13 proposed so far, $0 spent
+  run 0dc77016 still running after 1566s: 14 proposed so far, $0 spent
+  run 0dc77016 still running after 1686s: 16 proposed so far, $0 spent
+  run 0dc77016 still running after 1806s: 16 proposed so far, $0 spent
+  run 0dc77016 still running after 1926s: 16 proposed so far, $0 spent
+  run 0dc77016 still running after 2046s: 18 proposed so far, $0 spent
+  run 0dc77016 still running after 2166s: 20 proposed so far, $0 spent
+  run 0dc77016 still running after 2287s: 22 proposed so far, $0 spent
+  run 0dc77016 still running after 2407s: 24 proposed so far, $0 spent
+  run 0dc77016 still running after 2527s: 26 proposed so far, $0 spent
+  run 0dc77016 still running after 2647s: 28 proposed so far, $0 spent
+  run 0dc77016 still running after 2767s: 30 proposed so far, $0 spent
+  run 0dc77016 still running after 2887s: 32 proposed so far, $0 spent
+  run 0dc77016 still running after 3007s: 33 proposed so far, $0 spent
+  run 0dc77016 still running after 3127s: 34 proposed so far, $0 spent
+  run 0dc77016 still running after 3247s: 34 proposed so far, $0 spent
+  run 0dc77016 still running after 3368s: 34 proposed so far, $0 spent
+  run 0dc77016 still running after 3488s: 34 proposed so far, $0 spent
+  run 0dc77016 still running after 3608s: 36 proposed so far, $0 spent
+  run 0dc77016 still running after 3728s: 37 proposed so far, $0 spent
+  run 0dc77016 still running after 3848s: 38 proposed so far, $0 spent
+  run 0dc77016 still running after 3968s: 38 proposed so far, $0 spent
+  run 0dc77016 still running after 4088s: 38 proposed so far, $0 spent
+  run 0dc77016 still running after 4208s: 38 proposed so far, $0 spent
+  run 0dc77016 still running after 4329s: 38 proposed so far, $0 spent
+  run 0dc77016 still running after 4449s: 38 proposed so far, $0 spent
+  run 0dc77016 still running after 4569s: 39 proposed so far, $0 spent
+  run 0dc77016 still running after 4689s: 40 proposed so far, $0 spent
+  run 0dc77016 still running after 4809s: 40 proposed so far, $0 spent
+  run 0dc77016 still running after 4929s: 40 proposed so far, $0 spent
+  run 0dc77016 still running after 5049s: 40 proposed so far, $0 spent
+  run 0dc77016 still running after 5169s: 41 proposed so far, $0 spent
+  run 0dc77016 still running after 5289s: 42 proposed so far, $0 spent
+  run 0dc77016 still running after 5409s: 43 proposed so far, $0 spent
+  run 0dc77016 still running after 5530s: 43 proposed so far, $0 spent
+  run 0dc77016 still running after 5650s: 44 proposed so far, $0 spent
+  run 0dc77016 still running after 5770s: 44 proposed so far, $0 spent
+  run 0dc77016 still running after 5890s: 45 proposed so far, $0 spent
+  run 0dc77016 still running after 6010s: 45 proposed so far, $0 spent
+  run 0dc77016 still running after 6130s: 45 proposed so far, $0 spent
+  run 0dc77016 still running after 6250s: 45 proposed so far, $0 spent
+  run 0dc77016 still running after 6370s: 46 proposed so far, $0 spent
+  run 0dc77016 still running after 6490s: 46 proposed so far, $0 spent
+  run 0dc77016 still running after 6610s: 46 proposed so far, $0 spent
+  run 0dc77016 still running after 6730s: 48 proposed so far, $0 spent
+  run 0dc77016 python_jobs acra-standard: succeeded, 54 parts, 0 failed, 48 proposed, $0.0966
+  run 9bd3cde2 python_jobs acra-platinum: succeeded, 38 parts, 0 failed, 29 proposed, $0.0542
+acra-standard: 48 proposals listed, run says 48
+acra-platinum: 29 proposals listed, run says 29
+  acra-standard run 0dc77016: {"trigger": "approve", "decided": ["acra-standard:acra-standard.appraisal_review.above_80_00_ltv_property_eligibility.python", "acra-standard:acra-standard.appraisal_review.eligible_property_types.pyt
+  merged into acra-standard: {"rel_path": "policies/acra-standard.yaml", "policy_id": "acra-standard", "added": ["acra-standard.appraisal_review.vacant_property_purchase_and_rent_source.python", "acra-standard.asset_assessment.first_time_homebuyer_reserves.python", "acra-standard.asset_assessment.loan_amount_limits.python", "ac
+  acra-platinum run 9bd3cde2: {"trigger": "approve", "decided": ["acra-platinum:acra-platinum.appraisal_review.condo_and_two_unit_cltv_cap.python", "acra-platinum:acra-platinum.appraisal_review.listed_for_sale_lookback.python", "a
+  merged into acra-platinum: {"rel_path": "policies/acra-platinum.yaml", "policy_id": "acra-platinum", "added": ["acra-platinum.appraisal_review.condo_and_two_unit_cltv_cap.python", "acra-platinum.income_stability_sufficiency_analysis.short_term_rental_eligibility.python", "acra-platinum.loan_program_eligibility.loan_amount_eli
+alignment run 6a340d6d06bd483eaf7afb7e702bce3b
+  run 6a340d6d alignment *: failed, 0 parts, 0 failed, 0 proposed, $0; not to be relied on: no code rule to align
+all jobs: {'code': 45, 'code_and_procedure': 33, 'computable_no_code': 0, 'procedure': 10, 'not_computable': 124, 'unassessed': 51} coded share 0.297
+merged jobs only: {'code': 45, 'code_and_procedure': 33, 'computable_no_code': 0, 'procedure': 10, 'not_computable': 124, 'unassessed': 51}
+by policy: {'acra-platinum': {'code': 24, 'code_and_procedure': 6, 'computable_no_code': 0, 'procedure': 8, 'not_computable': 51, 'unassessed': 8}, 'acra-standard': {'code': 21, 'code_and_procedure': 27, 'computable_no_code': 0, 'procedure': 2, 'not_computable': 73, 'unassessed': 6}, 'DSCR_STANDARD_JOBS': {'code': 0, 'code_and_procedure': 0, 'computable_no_code': 0, 'procedure': 0, 'not_computable': 0, 'unassessed': 16}, 'DSCR_PLATINUM_SELECT_JOBS': {'code': 0, 'code_and_procedure': 0, 'computable_no_code': 0, 'procedure': 0, 'not_computable': 0, 'unassessed': 16}, 'DSCR_PROCESS_JOBS': {'code': 0, 'code_and_procedure': 0, 'computable_no_code': 0, 'procedure': 0, 'not_computable': 0, 'unassessed': 5}}
+orphans 0 unaligned 0
+schema backlog: [('Reserve evidence; the source does not state the payment basis where only “months” is stated.', 3), ('whether impounds are in place', 3), ('whether the property is unique, if it is not identified as rural in the case fields', 3), ('Acra confirmation of how the reduction combines with other caps', 2), ("Acra's answer to Q-13 on whether §3.12 applies to individual borrowers as well as entities.", 2), ('DTI', 2), ('Market rent', 2), ('Whether Legal conditions for additional supporting documentation', 2), ('Whether required rent loss insurance cannot be obtained.', 2), ('Whether the credit file is classified as 1 or No Score / Deficient Tradelines.', 2)]
+disagreements: 0 jobs with unprinted figures: 5
+{
+ "runs": {
+  "acra-standard": "0dc7701607cb427e95286391ba649a4d",
+  "acra-platinum": "9bd3cde2635a4db3948c08f8e1b62531"
+ },
+ "rules": 77,
+ "cases": 793,
+ "mismatched": 502,
+ "rules_with_mismatch": 44,
+ "case_call_failed": 0,
+ "agreed": 291
+}

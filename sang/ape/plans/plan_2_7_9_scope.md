@@ -8,6 +8,8 @@ Starts from `origin/plato` after the 2.7.8 squash lands. Nothing here is started
 The plan author may read and update this section; implementers append one dated line per slice. Newest line last.
 
 - 2026-11-26 drafted. The user accepted the first three items (compaction); the candidate list below is not accepted until the user says so.
+- 2026-11-26 the user confirmed the scope is the three compaction items only; no candidate is accepted. A larger 2.7.9 plan is to be built out next.
+- 2026-11-26 superseded for scope: the user accepted all tiers; the live plan is `plan_2_7_9_release.md`.
 
 ## Accepted
 

@@ -1,0 +1,56 @@
+copied 30 files from acra-regen-7b into acra-regen-8
+appended the types block
+job run 8aa61892f27140548432fde59d61b5b2 for acra-standard
+job run 7523278e10704ccc96e581922e63f931 for acra-platinum
+  run 8aa61892 still running after 123s: 0 proposed so far, $0 spent
+  run 8aa61892 still running after 244s: 1 proposed so far, $0 spent
+  run 8aa61892 still running after 364s: 3 proposed so far, $0 spent
+  run 8aa61892 still running after 484s: 4 proposed so far, $0 spent
+  run 8aa61892 still running after 604s: 5 proposed so far, $0 spent
+  run 8aa61892 still running after 724s: 7 proposed so far, $0 spent
+  run 8aa61892 still running after 844s: 7 proposed so far, $0 spent
+  run 8aa61892 still running after 964s: 9 proposed so far, $0 spent
+  run 8aa61892 still running after 1084s: 9 proposed so far, $0 spent
+  run 8aa61892 still running after 1204s: 11 proposed so far, $0 spent
+  run 8aa61892 still running after 1325s: 12 proposed so far, $0 spent
+  run 8aa61892 still running after 1445s: 13 proposed so far, $0 spent
+  run 8aa61892 still running after 1565s: 15 proposed so far, $0 spent
+  run 8aa61892 still running after 1685s: 17 proposed so far, $0 spent
+  run 8aa61892 still running after 1805s: 17 proposed so far, $0 spent
+  run 8aa61892 still running after 1925s: 18 proposed so far, $0 spent
+  run 8aa61892 still running after 2045s: 20 proposed so far, $0 spent
+  run 8aa61892 still running after 2165s: 24 proposed so far, $0 spent
+  run 8aa61892 still running after 2285s: 25 proposed so far, $0 spent
+  run 8aa61892 still running after 2405s: 28 proposed so far, $0 spent
+  run 8aa61892 still running after 2525s: 30 proposed so far, $0 spent
+  run 8aa61892 still running after 2646s: 32 proposed so far, $0 spent
+  run 8aa61892 still running after 2766s: 35 proposed so far, $0 spent
+  run 8aa61892 still running after 2886s: 36 proposed so far, $0 spent
+  run 8aa61892 still running after 3006s: 39 proposed so far, $0 spent
+  run 8aa61892 still running after 3126s: 40 proposed so far, $0 spent
+  run 8aa61892 still running after 3246s: 42 proposed so far, $0 spent
+  run 8aa61892 still running after 3366s: 42 proposed so far, $0 spent
+  run 8aa61892 still running after 3486s: 43 proposed so far, $0 spent
+  run 8aa61892 still running after 3606s: 45 proposed so far, $0 spent
+  run 8aa61892 still running after 3726s: 45 proposed so far, $0 spent
+  run 8aa61892 still running after 3847s: 46 proposed so far, $0 spent
+  run 8aa61892 still running after 3967s: 47 proposed so far, $0 spent
+  run 8aa61892 still running after 4087s: 47 proposed so far, $0 spent
+  run 8aa61892 still running after 4207s: 47 proposed so far, $0 spent
+  run 8aa61892 still running after 4327s: 48 proposed so far, $0 spent
+  run 8aa61892 python_jobs acra-standard: succeeded, 54 parts, 0 failed, 49 proposed, $0.0917
+  run 7523278e python_jobs acra-platinum: succeeded, 38 parts, 0 failed, 30 proposed, $0.0543
+acra-standard: 49 proposals listed, run says 49
+acra-platinum: 30 proposals listed, run says 30
+{
+ "runs": {
+  "acra-standard": "8aa61892f27140548432fde59d61b5b2",
+  "acra-platinum": "7523278e10704ccc96e581922e63f931"
+ },
+ "rules": 78,
+ "cases": 796,
+ "mismatched": 422,
+ "rules_with_mismatch": 43,
+ "case_call_failed": 0,
+ "agreed": 374
+}

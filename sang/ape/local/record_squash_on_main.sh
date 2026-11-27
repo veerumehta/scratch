@@ -100,16 +100,7 @@ fi
 head_commit=$(git rev-parse --short "origin/$BASE")
 echo
 echo "== recording origin/$BASE ($head_commit) as merged into $BRANCH"
-git merge -s ours "origin/$BASE" -m "Record the $head_commit squash on $BASE as merged
-
-$BASE holds this branch's content as one squashed commit, with no ancestry to the commits it came
-from. Left unrecorded, the next $BRANCH -> $BASE merge reaches back to the last shared point and
-conflicts on every file either side touched, with every resolution being 'take $BRANCH'.
-
-This records $BASE as a parent and keeps $BRANCH's tree, which the checks in
-scripts/local/record_squash_on_main.sh proved is the right tree everywhere: every file where the
-two differ, one this branch deleted included, has its $BASE version as a point in this branch's own
-history."
+git merge -s ours "origin/$BASE" -m "Record the $head_commit squash on $BASE as merged"
 
 if [ "$(git rev-parse HEAD^{tree})" = "$(git rev-parse HEAD^1^{tree})" ]; then
     echo "   tree unchanged -- $BRANCH's content is exactly as it was"

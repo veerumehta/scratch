@@ -47,6 +47,8 @@ def main() -> None:
     parser.add_argument("repo")
     parser.add_argument("table")
     parser.add_argument("--root", default="jazzx_sdk.pack")
+    parser.add_argument("--rewrite-only", action="store_true",
+                        help="the modules are already moved: only rewrite the references that remain (prose, docstrings) and verify")
     args = parser.parse_args()
     repo, root = Path(args.repo).resolve(), args.root
     table: dict[str, str] = json.loads(Path(args.table).read_text())
@@ -55,7 +57,11 @@ def main() -> None:
     if sh("git", "status", "--porcelain", "--untracked-files=no", cwd=repo).strip():
         sys.exit("the tree has uncommitted changes; commit or reset first")
 
-    for old, new in table.items():
+    if args.rewrite_only:
+        clashes = sorted(old for old, new in table.items() if new == old or new.startswith(old + "."))
+        if clashes:
+            sys.exit(f"--rewrite-only would rewrite the new names of {clashes} (an old name is the package of its new one)")
+    for old, new in ({} if args.rewrite_only else table).items():
         source = repo / root_path / f"{old}.py"
         target = repo / root_path / (new.replace(".", "/") + ".py")
         if not source.exists():
@@ -74,6 +80,13 @@ def main() -> None:
     short_root = root_path.split("/", 1)[1] if "/" in root_path else root_path
     shortform = re.compile(rf"(?<![\w/.]){re.escape(short_root)}/({alternation})\.py\b")
 
+    # A bare ``pack.old_name`` (no leading package) is REPORTED, never rewritten: it is as often an attribute of a Pack object in
+    # code (``pack.document_registry``) as a stale module name in a docstring, so a person reads each hit. Only names with an
+    # underscore, since a one-word old name (``pack.lint``) is also an attribute.
+    tail = root.rsplit(".", 1)[-1]
+    multiword = [n for n in names if "_" in n]
+    bare = re.compile(rf"(?<![\w.]){re.escape(tail)}\.({'|'.join(re.escape(n) for n in multiword)})(?!\w)") if multiword else None
+
     def to_short(match: re.Match) -> str:
         return f"{short_root}/{table[match.group(1)].replace('.', '/')}.py"
 
@@ -86,6 +99,25 @@ def main() -> None:
     # ``from <root> import old [as alias]`` (one name, on its own line): the module is imported under its old name, so a
     # caller's ``old.attr`` keeps working.
     through_package = re.compile(rf"^([ \t]*)from {re.escape(root)} import ({alternation})(?: as (\w+))?[ \t]*$", re.MULTILINE)
+
+    # The same with several names on one line (``from <root> import a, b``): the moved ones each get their own import.
+    many = re.compile(rf"^([ \t]*)from {re.escape(root)} import ((?:\w+(?: as \w+)?)(?:, (?:\w+(?: as \w+)?))+)[ \t]*$", re.MULTILINE)
+
+    def split_many(match: re.Match) -> str:
+        indent, kept, lines = match.group(1), [], []
+        for item in match.group(2).split(", "):
+            base, _, alias = item.partition(" as ")
+            if base in table:
+                package, _, module = table[base].rpartition(".")
+                label = alias or base
+                lines.append(f"{indent}from {root}.{package} import {module if label == module else f'{module} as {label}'}")
+            else:
+                kept.append(item)
+        if not lines:
+            return match.group(0)
+        if kept:
+            lines.insert(0, f"{indent}from {root} import {', '.join(kept)}")
+        return "\n".join(lines)
 
     def to_through_package(match: re.Match) -> str:
         package, _, module = table[match.group(2)].rpartition(".")
@@ -103,6 +135,7 @@ def main() -> None:
             continue
         rewritten = shortform.sub(to_short, pathform.sub(to_path, dotted.sub(to_dotted, text)))
         rewritten = through_package.sub(to_through_package, rewritten)
+        rewritten = many.sub(split_many, rewritten)
         if rewritten != text:
             path.write_text(rewritten, encoding="utf-8")
             changed += 1
@@ -146,6 +179,15 @@ def main() -> None:
     lint = subprocess.run(["lint-imports"], cwd=repo, capture_output=True, text=True)
     if lint.returncode:
         problems.append("lint-imports:\n" + lint.stdout[-1500:])
+    if bare is not None:
+        for path in tracked_text_files(repo):
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError):
+                continue
+            for number, line in enumerate(text.splitlines(), 1):
+                if bare.search(line):
+                    print(f"CHECK BY HAND (bare name, maybe an attribute): {path.relative_to(repo)}:{number}: {line.strip()[:110]}")
     if problems:
         sys.exit("VERIFY FAILED:\n" + "\n".join(problems))
     print(f"ok: {len(table)} modules moved, ruff clean, lint-imports 0 broken")

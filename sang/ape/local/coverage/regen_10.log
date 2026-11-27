@@ -1,0 +1,75 @@
+copied 30 files from acra-regen-7b into acra-regen-10
+set reads (56), units and types from jtbd_template.yaml
+job run 938b6641c2a24f38b3e17b21bb31ad2e for acra-standard
+job run cee42b692fb447d7bb0343d18cffd7cb for acra-platinum
+  run 938b6641 still running after 122s: 0 proposed so far, $0 spent
+  run 938b6641 still running after 242s: 0 proposed so far, $0 spent
+  run 938b6641 still running after 362s: 0 proposed so far, $0 spent
+  run 938b6641 still running after 482s: 1 proposed so far, $0 spent
+  run 938b6641 still running after 603s: 2 proposed so far, $0 spent
+  run 938b6641 still running after 723s: 3 proposed so far, $0 spent
+  run 938b6641 still running after 843s: 4 proposed so far, $0 spent
+  run 938b6641 still running after 963s: 6 proposed so far, $0 spent
+  run 938b6641 still running after 1083s: 7 proposed so far, $0 spent
+  run 938b6641 still running after 1203s: 8 proposed so far, $0 spent
+  run 938b6641 still running after 1323s: 9 proposed so far, $0 spent
+  run 938b6641 still running after 1443s: 9 proposed so far, $0 spent
+  run 938b6641 still running after 1563s: 11 proposed so far, $0 spent
+  run 938b6641 still running after 1683s: 11 proposed so far, $0 spent
+  run 938b6641 still running after 1804s: 13 proposed so far, $0 spent
+  run 938b6641 still running after 1924s: 15 proposed so far, $0 spent
+  run 938b6641 still running after 2044s: 16 proposed so far, $0 spent
+  run 938b6641 still running after 2164s: 17 proposed so far, $0 spent
+  run 938b6641 still running after 2284s: 17 proposed so far, $0 spent
+  run 938b6641 still running after 2404s: 18 proposed so far, $0 spent
+  run 938b6641 still running after 2524s: 21 proposed so far, $0 spent
+  run 938b6641 still running after 2644s: 24 proposed so far, $0 spent
+  run 938b6641 still running after 2764s: 26 proposed so far, $0 spent
+  run 938b6641 still running after 2884s: 28 proposed so far, $0 spent
+  run 938b6641 still running after 3004s: 30 proposed so far, $0 spent
+  run 938b6641 still running after 3125s: 31 proposed so far, $0 spent
+  run 938b6641 still running after 3245s: 33 proposed so far, $0 spent
+  run 938b6641 still running after 3365s: 34 proposed so far, $0 spent
+  run 938b6641 still running after 3485s: 35 proposed so far, $0 spent
+  run 938b6641 still running after 3605s: 36 proposed so far, $0 spent
+  run 938b6641 still running after 3725s: 38 proposed so far, $0 spent
+  run 938b6641 still running after 3845s: 39 proposed so far, $0 spent
+  run 938b6641 still running after 3965s: 40 proposed so far, $0 spent
+  run 938b6641 still running after 4085s: 41 proposed so far, $0 spent
+  run 938b6641 still running after 4206s: 41 proposed so far, $0 spent
+  run 938b6641 still running after 4326s: 41 proposed so far, $0 spent
+  run 938b6641 still running after 4446s: 41 proposed so far, $0 spent
+  run 938b6641 still running after 4566s: 41 proposed so far, $0 spent
+  run 938b6641 still running after 4686s: 41 proposed so far, $0 spent
+  run 938b6641 still running after 4806s: 41 proposed so far, $0 spent
+  run 938b6641 still running after 4926s: 41 proposed so far, $0 spent
+  run 938b6641 still running after 5046s: 42 proposed so far, $0 spent
+  run 938b6641 still running after 5166s: 42 proposed so far, $0 spent
+  run 938b6641 still running after 5286s: 44 proposed so far, $0 spent
+  run 938b6641 still running after 5407s: 44 proposed so far, $0 spent
+  run 938b6641 still running after 5527s: 44 proposed so far, $0 spent
+  run 938b6641 still running after 5647s: 45 proposed so far, $0 spent
+  run 938b6641 still running after 5767s: 45 proposed so far, $0 spent
+  run 938b6641 still running after 5887s: 46 proposed so far, $0 spent
+  run 938b6641 still running after 6007s: 46 proposed so far, $0 spent
+  run 938b6641 still running after 6127s: 46 proposed so far, $0 spent
+  run 938b6641 still running after 6247s: 46 proposed so far, $0 spent
+  run 938b6641 still running after 6367s: 47 proposed so far, $0 spent
+  run 938b6641 still running after 6487s: 47 proposed so far, $0 spent
+  run 938b6641 still running after 6608s: 47 proposed so far, $0 spent
+  run 938b6641 python_jobs acra-standard: succeeded, 54 parts, 0 failed, 48 proposed, $0.092
+  run cee42b69 python_jobs acra-platinum: succeeded, 38 parts, 0 failed, 30 proposed, $0.0498
+acra-standard: 48 proposals listed, run says 48
+acra-platinum: 30 proposals listed, run says 30
+{
+ "runs": {
+  "acra-standard": "938b6641c2a24f38b3e17b21bb31ad2e",
+  "acra-platinum": "cee42b692fb447d7bb0343d18cffd7cb"
+ },
+ "rules": 78,
+ "cases": 795,
+ "mismatched": 483,
+ "rules_with_mismatch": 44,
+ "case_call_failed": 0,
+ "agreed": 312
+}

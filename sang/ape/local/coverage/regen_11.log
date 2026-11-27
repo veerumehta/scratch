@@ -1,0 +1,31 @@
+copied 30 files from acra-regen-7b into acra-regen-11
+set reads (56), units and types from jtbd_template.yaml
+job run 0f6ded18201a4c67b7414f094e552d1e for acra-standard
+job run a3abdd1579e6404399e6455e83453dd4 for acra-platinum
+  run 0f6ded18 still running after 120s: 0 proposed so far, $0 spent
+  run 0f6ded18 still running after 240s: 0 proposed so far, $0 spent
+  run 0f6ded18 still running after 360s: 0 proposed so far, $0 spent
+  run 0f6ded18 still running after 480s: 0 proposed so far, $0 spent
+  run 0f6ded18 still running after 600s: 0 proposed so far, $0 spent
+  run 0f6ded18 still running after 720s: 0 proposed so far, $0 spent
+  run 0f6ded18 still running after 840s: 0 proposed so far, $0 spent
+  run 0f6ded18 still running after 960s: 0 proposed so far, $0 spent
+  run 0f6ded18 still running after 1081s: 0 proposed so far, $0 spent
+  run 0f6ded18 still running after 1201s: 1 proposed so far, $0 spent
+  run 0f6ded18 still running after 1321s: 1 proposed so far, $0 spent
+  run 0f6ded18 python_jobs acra-standard: failed, 1 parts, 0 failed, 1 proposed, $0; no progress since 2026-11-23T09:08:35.828837+00:00; its process stopped. Submit it again.
+  run a3abdd15 python_jobs acra-platinum: failed, 2 parts, 0 failed, 2 proposed, $0; no progress since 2026-11-23T09:08:38.525767+00:00; its process stopped. Submit it again.
+acra-standard: 0 proposals listed, run says 1
+acra-platinum: 0 proposals listed, run says 2
+{
+ "runs": {
+  "acra-standard": "0f6ded18201a4c67b7414f094e552d1e",
+  "acra-platinum": "a3abdd1579e6404399e6455e83453dd4"
+ },
+ "rules": 0,
+ "cases": 0,
+ "mismatched": 0,
+ "rules_with_mismatch": 0,
+ "case_call_failed": 0,
+ "agreed": 0
+}
