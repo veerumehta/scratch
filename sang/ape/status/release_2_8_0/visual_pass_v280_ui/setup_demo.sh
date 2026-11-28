@@ -10,16 +10,22 @@ post() { curl -sf -X POST -H "Idempotency-Key: $(uuidgen)" -H 'content-type: app
 post packs/initialize '{}'
 curl -sf -X DELETE -H "Idempotency-Key: $(uuidgen)" "$B/packs/drafts/mortgage-vocabulary-demo" >/dev/null || true
 post packs/drafts/mortgage-vocabulary-demo '{"from_version":"0.1.0"}'
-# A made-up pack whose manifest declares an ontology file, so Apply to draft and Export both succeed.
+# Made-up demo packs: a base pack and a pack that depends on it, both declaring an ontology file, the second with the tier `standards`
+# owned by the base pack and with document kinds. Apply, Export, the closure layers and the kind picker all have something to show.
+BASE=vocab-demo-base
 DEMO=vocab-demo-ontology
-curl -sf -X DELETE -H "Idempotency-Key: $(uuidgen)" "$B/packs/drafts/$DEMO" >/dev/null || true
-post packs/drafts/$DEMO '{}'
-cd /Users/sangit/src/japes-v280-ui
 PY="/Users/sangit/src/japes/.venv/bin/python"
-for part in manifest ontology; do
+cd /Users/sangit/src/japes-v280-ui
+put() {  # put <pack> <part>
   curl -sf -X PUT -H "Idempotency-Key: $(uuidgen)" -H 'content-type: application/json' \
-    -d "$(PYTHONPATH=. "$PY" "$HERE/demo_ontology_pack.py" $part)" "$B/packs/drafts/$DEMO" >/dev/null
+    -d "$(PYTHONPATH=. "$PY" "$HERE/demo_ontology_pack.py" "$2")" "$B/packs/drafts/$1" >/dev/null
+}
+for pack in $BASE $DEMO; do
+  curl -sf -X DELETE -H "Idempotency-Key: $(uuidgen)" "$B/packs/drafts/$pack" >/dev/null || true
+  post packs/drafts/$pack '{}'
 done
+put $BASE base-manifest; put $BASE base-ontology
+put $DEMO manifest; put $DEMO ontology; put $DEMO prose
 for pack in $DEMO mortgage-vocabulary-demo; do
   PYTHONPATH=. "$PY" "$HERE/seed_review.py" $pack demo "$DATA/plato.sqlite"
 done

@@ -1,0 +1,14 @@
+# Invented demo ontology: upload this as the main file (no tier, no import IRI); it imports demo_base.ttl.
+@prefix o: <http://example.test/demo/core#> .
+@prefix b: <http://example.test/demo/base#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://example.test/demo/core> a owl:Ontology ; owl:imports <http://example.test/demo/base> .
+
+o:Loan a owl:Class ; rdfs:comment "Money lent" .
+o:Account a owl:Class ; rdfs:comment "A ledger of a customer" .
+o:Escrow a owl:Class ; rdfs:comment "Funds held for taxes and insurance" .
+o:Borrower a owl:Class ; rdfs:subClassOf b:Party ; rdfs:comment "The party who owes the loan" .
+o:holds a owl:ObjectProperty ; rdfs:domain o:Account ; rdfs:range o:Loan .
+o:owes a owl:ObjectProperty ; rdfs:domain o:Borrower ; rdfs:range o:Loan .

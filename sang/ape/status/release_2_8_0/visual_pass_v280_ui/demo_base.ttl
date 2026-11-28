@@ -1,0 +1,9 @@
+# Invented demo ontology: the file demo_core.ttl imports. Give it the import IRI http://example.test/demo/base and the tier `standards`.
+@prefix b: <http://example.test/demo/base#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://example.test/demo/base> a owl:Ontology .
+
+b:Party a owl:Class ; rdfs:comment "Someone who takes part in a loan" .
+b:Guarantor a owl:Class ; rdfs:subClassOf b:Party ; rdfs:comment "A party who backs the borrower" .

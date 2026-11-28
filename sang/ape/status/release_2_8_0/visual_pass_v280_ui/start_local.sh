@@ -8,10 +8,12 @@ PORT="${1:-8765}"
 DATA="${2:-/tmp/plato-visual-v280-ui}"
 if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t >/dev/null 2>&1; then echo "port $PORT is taken" >&2; exit 1; fi
 mkdir -p "$DATA"
+# rdflib for the ontology reader, when install_rdflib.sh put it in $DATA/site (the repo venv stays untouched).
+EXTRA=""; [ -d "$DATA/site" ] && EXTRA=":$DATA/site"
 : > "$DATA/empty.env"
 cd "$WT"
 BASE=(env -i PATH="/usr/bin:/bin:/opt/homebrew/bin" HOME="$HOME"
-  PYTHONPATH="$WT:$WT/jazzx_plato_client"
+  PYTHONPATH="$WT:$WT/jazzx_plato_client$EXTRA"
   JAPES_ENV_FILE="$DATA/empty.env" JAPES_ENVIRONMENT=local PORT="$PORT"
   PLATO_WIRING=plato.wiring.default:build PLATO_PROFILE=packs
   PLATO_DB_BACKEND=sqlite PLATO_SQLITE_PATH="$DATA/plato.sqlite"
@@ -19,7 +21,7 @@ BASE=(env -i PATH="/usr/bin:/bin:/opt/homebrew/bin" HOME="$HOME"
   PLATO_LOCAL_TENANT=demo)
 "${BASE[@]}" JAPES_RUN_MODE=job:migrate "$PY" -m plato > "$DATA/migrate.log" 2>&1 || { echo "migrate failed; see $DATA/migrate.log" >&2; exit 1; }
 env -i PATH="/usr/bin:/bin:/opt/homebrew/bin" HOME="$HOME" \
-  PYTHONPATH="$WT:$WT/jazzx_plato_client" \
+  PYTHONPATH="$WT:$WT/jazzx_plato_client$EXTRA" \
   JAPES_ENV_FILE="$DATA/empty.env" JAPES_ENVIRONMENT=local PORT="$PORT" \
   PLATO_WIRING=plato.wiring.default:build PLATO_PROFILE=packs \
   PLATO_DB_BACKEND=sqlite PLATO_SQLITE_PATH="$DATA/plato.sqlite" \
