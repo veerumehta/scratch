@@ -5,7 +5,7 @@ Usage: PYTHONPATH=<japes worktree> python packs_res.py
 Author: Virendra Mehta <virendra.mehta@jazzx.ai>
 """
 import json,re,collections
-from jazzx_sdk.pack.catalog import entity_properties,is_entity
+from jazzx_sdk.pack.catalog.core import entity_properties,is_entity
 B="/Users/sangit/src/kernel-lab/codec-suite/workflows/customers/"
 ONT={"policy-workbench(411fe46)":"/Users/sangit/src/policy-workbench/backend/policyforge/prompts/ontology/mortgage_ontology_v2.json",
 "mortgage-app-ontology(83509d)":"/Users/sangit/src/mortgage-app-ontology/common/resources/ontologies/mortgage_ontology_v2.json",

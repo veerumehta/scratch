@@ -46,7 +46,7 @@ OUTPUTS_DIR = "outputs"
 
 
 def _reference(pack_id: str) -> dict:
-    from jazzx_sdk.pack.catalog import ontology_to_catalog
+    from jazzx_sdk.pack.catalog.core import ontology_to_catalog
 
     root = SEED_PACKS / pack_id
     manifest = yaml.safe_load((root / "pack_manifest.yaml").read_text(encoding="utf-8"))
@@ -61,8 +61,8 @@ def _dump(path: Path, data: Any) -> None:
 
 
 async def _catalog(documents, reasoning, references, out: Path, args) -> dict[str, Any]:
-    from jazzx_sdk.pack.catalog_proposals import CatalogChange, apply_changes
-    from jazzx_sdk.pipelines.catalog_extract import run_catalog_extract
+    from jazzx_sdk.pack.catalog.proposals import CatalogChange, apply_changes
+    from jazzx_sdk.pipelines.document.catalog_extract import run_catalog_extract
 
     result = await run_catalog_extract(documents, reasoning=reasoning, catalog={},
                                        references=references, pack_id=args.pack, set_id="offline")
@@ -78,7 +78,7 @@ async def _catalog(documents, reasoning, references, out: Path, args) -> dict[st
 
 
 async def _policy(representation, documents, reasoning, template, pack, out: Path, args):
-    from jazzx_sdk.pipelines.policy_extract import (PolicyTurn, build_policy_pipeline,
+    from jazzx_sdk.pipelines.policy.extract import (PolicyTurn, build_policy_pipeline,
                                                     default_step_error, run_policy_extract)
     from jazzx_sdk.server.policy_extract_api import _Document, default_components
 
@@ -110,7 +110,7 @@ async def _run(args: argparse.Namespace) -> int:
     from jazzx_sdk.agents.service import AgentExecutionService
     from jazzx_sdk.llm.config import ensure_provider_key, resolve_model
     from jazzx_sdk.pack import Pack
-    from jazzx_sdk.pipelines.policy_jtbd import JtbdTemplate
+    from jazzx_sdk.pipelines.policy.jtbd import JtbdTemplate
     from jazzx_sdk.tools.documents.conversion import convert_document
 
     wanted = [r for r in ORDER if r in (args.only.split(",") if args.only else ORDER)]

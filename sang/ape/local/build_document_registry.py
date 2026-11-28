@@ -19,13 +19,13 @@ from pathlib import Path
 
 import yaml
 
-from jazzx_sdk.pack.document_proposals import (
+from jazzx_sdk.pack.documents.proposals import (
     apply_changes,
     candidates_from_jobset,
     classify_document,
     reference_registry,
 )
-from jazzx_sdk.pack.document_registry import DocumentRegistry
+from jazzx_sdk.pack.documents.registry import DocumentRegistry
 
 
 def main() -> None:

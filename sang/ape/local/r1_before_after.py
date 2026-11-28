@@ -48,8 +48,8 @@ async def regenerate(rows, template, ceiling: float, cache: Path) -> tuple[dict,
     from jazzx_sdk.agents.reasoning.agent import ReasoningAgent
     from jazzx_sdk.agents.service import AgentExecutionService
     from jazzx_sdk.llm.config import resolve_model
-    from jazzx_sdk.pipelines.policy_code import PythonExtractor
-    from jazzx_sdk.pipelines.policy_extract import ClauseSegment
+    from jazzx_sdk.pipelines.policy.code import PythonExtractor
+    from jazzx_sdk.pipelines.policy.extract import ClauseSegment
 
     done = json.loads(cache.read_text()) if cache.exists() else {}
     meter = CallMeter()
@@ -87,7 +87,7 @@ async def regenerate(rows, template, ceiling: float, cache: Path) -> tuple[dict,
 async def trial(props, policy_of, seed, cases_dir):
     from jazzx_sdk.fabric.canonical.local_executor import LocalPythonExecutor
     from jazzx_sdk.pack.domain import load_materialized_pack
-    from jazzx_sdk.pack.rule_trial import TRIAL_ENTITY, RuleTrialInvoker
+    from jazzx_sdk.pack.rules.trial import TRIAL_ENTITY, RuleTrialInvoker
 
     pack = load_materialized_pack(Path(seed))
 
@@ -141,7 +141,7 @@ def classify(source: str, rs: list[dict]) -> str:
 
 async def main() -> None:
     from jazzx_sdk.fabric.graph.proposal import Proposal
-    from jazzx_sdk.pipelines.policy_jtbd import JtbdTemplate
+    from jazzx_sdk.pipelines.policy.jtbd import JtbdTemplate
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", default="http://localhost:8000/api/v1")

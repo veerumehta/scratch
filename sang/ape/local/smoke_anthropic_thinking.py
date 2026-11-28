@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from agents import Agent, ModelSettings, Runner
 
 from jazzx_sdk.agents import function_tool_from_schema
-from jazzx_sdk.agents.anthropic_native import NONSTREAMING_MAX_TOKENS, AnthropicNativeModel
+from jazzx_sdk.agents.adapters.anthropic_native import NONSTREAMING_MAX_TOKENS, AnthropicNativeModel
 from jazzx_sdk.agents.interactive.stream_hooks import reasoning_delta_text
 from jazzx_sdk.agents.models import resolve_model
 from jazzx_sdk.llm.cost import get_model_pricing

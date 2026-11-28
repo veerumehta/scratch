@@ -25,7 +25,7 @@ DOCUMENT_SUFFIXES = {".docx", ".pdf", ".md", ".txt"}
 
 
 def _reference(pack_id: str) -> dict:
-    from jazzx_sdk.pack.catalog import ontology_to_catalog
+    from jazzx_sdk.pack.catalog.core import ontology_to_catalog
 
     root = SEED_PACKS / pack_id
     manifest = yaml.safe_load((root / "pack_manifest.yaml").read_text(encoding="utf-8"))
@@ -41,7 +41,7 @@ async def _run(args: argparse.Namespace) -> None:
     from jazzx_sdk.agents.reasoning.agent import ReasoningAgent
     from jazzx_sdk.agents.service import AgentExecutionService
     from jazzx_sdk.llm.config import resolve_model
-    from jazzx_sdk.pipelines.catalog_extract import run_catalog_extract
+    from jazzx_sdk.pipelines.document.catalog_extract import run_catalog_extract
     from jazzx_sdk.tools.documents.conversion import convert_document
 
     files = sorted(p for p in Path(args.documents).iterdir() if p.suffix.lower() in DOCUMENT_SUFFIXES)

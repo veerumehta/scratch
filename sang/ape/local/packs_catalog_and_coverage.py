@@ -7,8 +7,8 @@ Author: Virendra Mehta <virendra.mehta@jazzx.ai>
 import json, re, sys, hashlib, collections
 from pathlib import Path
 import yaml
-from jazzx_sdk.pack.catalog_adopt import adopt
-from jazzx_sdk.pack.catalog import entity_properties, is_entity
+from jazzx_sdk.pack.catalog.adopt import adopt
+from jazzx_sdk.pack.catalog.core import entity_properties, is_entity
 from packs_res import split
 
 ONT = Path("/Users/sangit/src/policy-workbench/backend/policyforge/prompts/ontology/mortgage_ontology_v2.json")

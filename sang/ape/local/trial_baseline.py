@@ -24,7 +24,7 @@ from types import SimpleNamespace
 from jazzx_sdk.fabric.canonical.local_executor import LocalPythonExecutor
 from jazzx_sdk.fabric.graph.proposal import Proposal
 from jazzx_sdk.pack.domain import load_materialized_pack
-from jazzx_sdk.pack.rule_trial import TRIAL_ENTITY, RuleTrialInvoker
+from jazzx_sdk.pack.rules.trial import TRIAL_ENTITY, RuleTrialInvoker
 
 SET_POLICY = {"acra-standard": "DSCR_STANDARD", "acra-platinum": "DSCR_PLATINUM_SELECT"}
 
