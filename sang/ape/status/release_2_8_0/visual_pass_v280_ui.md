@@ -62,10 +62,10 @@ Pick the draft `vocab-demo-ontology` in each section's picker (the link above pr
   import IRI `http://example.test/demo/base`; leave `demo_core.ttl`'s empty (it imports the base). Pick `vocab-demo-ontology`.
   File as proposals: expect one request, a card per file with concepts, relationships and new, matched, conflicting and held counts,
   the import read ("http://example.test/demo/base (demo_base.ttl)"), the summary pills (Files, Proposals, Run, Set), and the filed
-  proposals appearing in Review proposals below (it refreshes; the run select then lists the new run). `Loan` and `Account` should
-  count as matched (the demo pack already has them), `Escrow` and `Borrower` as new.
+  proposals appearing in Review proposals below (it refreshes; the run select then lists the new run). I could not run this path (no rdflib here), so the counts are my
+  expectation, not something I saw: `Loan` and `Account` matched (the demo pack has them), `Escrow` and `Borrower` new.
 - Without rdflib: the red error box shows the 501 "needs the 'ontology' extra" and no cards. Leave the import IRI empty for
-  `demo_base.ttl` and the base file is read on its own instead of as an import (its `Party` then matches the base pack's).
+  `demo_base.ttl` and the base file is read on its own instead of as an import (expect its entities counted in its own card).
 - Held cannot be shown here: a proposal is held when its tier belongs to a pack the caller cannot write, and a local Plato lets you write
   every draft, so the Held count stays 0.
 
