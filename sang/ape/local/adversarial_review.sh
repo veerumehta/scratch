@@ -435,6 +435,23 @@ if git diff ${diff_range:-} -- jazzx_sdk/clients 2>/dev/null | grep -qE '^\+\s+(
     } >> "$prompt_file"
 fi
 
+# Public surface: names, signatures and OpenAPI elements the range removed or changed, by script (public_surface_diff.py), so the
+# reviewer starts from the list instead of finding removals by reading. Each removal must be accounted for.
+surface_old="${prior_head:-$(git merge-base "$upstream" "$reviewed_head" 2>/dev/null || true)}"
+surface_report=""
+if [[ -n "$surface_old" ]]; then
+    surface_report="$(python3 "$(dirname "$0")/public_surface_diff.py" "$surface_old" "$reviewed_head" 2>/dev/null || true)"
+fi
+if [[ -n "$surface_report" && "$surface_report" != public\ surface:* ]]; then
+    {
+        printf '\nPUBLIC SURFACE: a script diffed the public names, signatures and OpenAPI spec between the base and this head. '
+        printf 'Every REMOVED, SIGNATURE, API REMOVED and API CHANGED line below needs an account in the diff or the checkout: an alias '
+        printf 'at the old path, a deprecation, a line in the upgrade guide, or an entry in scripts/local/.reviews/accepted.md with a '
+        printf 'reason. Report each one with none as a [DEFECT] (slug `unaccounted-removal-<name>`, importance high when a host in the host-contracts note imports it) naming the line; a removal you cannot check is a [NOTE]. MOVED lines are accounted for when the old '
+        printf 'path still imports the name; MODULE REMOVED lines are accounted for by their MOVED or REMOVED lines.\n\n%s\n' "$surface_report"
+    } >> "$prompt_file"
+fi
+
 # Findings the author has retired without fixing them. `TODO(...)` on the code and a `skip` marker
 # on a test are the only two closures the prompt above offers, and both are code constructs: a row
 # in a pack YAML has nowhere to put either, so a corpus finding the author declines can only be

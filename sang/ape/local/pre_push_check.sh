@@ -327,6 +327,14 @@ python "$(git rev-parse --show-toplevel)/scripts/local/check_plan_refs.py"
 # 1 is a plan reference added; 2 is "could not check" (no git range), which never blocks a push.
 [[ $? -ne 1 ]] || fail=1
 
+# ── 2f2. names the sibling repositories import from jazzx_sdk ────────────────────────────────────
+# Every `from jazzx_sdk... import name` in juno, assistant, macer, jazzx-assistant, jaci and k9 is looked up in this tree (AST, nothing
+# imported). A removed or moved name fails the push: add an alias or a guide line, or JAPES_SKIP_CONSUMER_IMPORTS=1 with the reason in the PR.
+say "2f2/4  names the sibling repositories import"
+python "$(git rev-parse --show-toplevel)/scripts/local/check_consumer_imports.py" --root "$(git rev-parse --show-toplevel)"
+# 1 is an import that no longer resolves; 2 is "could not check", which never blocks a push.
+[[ $? -ne 1 ]] || fail=1
+
 # ── 2g. layering: logic added under plato/ that a second host might need ──────────────────────────
 # plato/ is the hosted shell (routes, page wiring, boot, job entry points, seed data); logic lives in jazzx_sdk. Lists the
 # functions of 15+ lines added under plato/ that name no HTTP type, as questions ("would a second host need it?"). Warn only:
