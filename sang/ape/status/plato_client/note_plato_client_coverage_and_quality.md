@@ -211,3 +211,12 @@ Dropped by decision 2 and not counted: regulation_upload, regulation_browse, kno
   shared page code (`__SHARED_JS__` already exists) before copying it for `concept`; copying the file would give two 700-line pages.
 - Page work does not need the client: Plato pages call the routes directly. The client work in sections 1 to 5 is independent of this choice
   and serves jaci and any script either way.
+
+## 7. What jaci's phase 1 found missing (recommendations; none built)
+
+| jaci needs | What exists | Recommendation |
+|---|---|---|
+| `selectable_models` | `PlatoClient.models()` serves `GET /models` (`ModelOption` each, default first): which models are selectable depends on the deployment's keys | None to build. jaci calls `models()`; no offline counterpart is wanted |
+| `get_client_layer` | An SDK helper that builds the Knowledge Hub and kernel clients for host code | Not Plato's job (it is a library object, not a route). Stays an SDK import while jaci keeps `jazzx_sdk` as a dependency |
+| `platform_catalog` | `PlatoClient.catalog()` serves `GET /info/catalog` (the kinds a pack may name); the SDK's modes, experts, pipelines and fabric tables are static data | Import it while jaci has the SDK; add a read-only route only if a thin consumer needs the tables live (none does today) |
+| document tools | Plato serves `upload_document`, `classify_document`, `read_document`, `documents`, `label_document`, `document`, `document_content`; `tools/documents` itself is in-process code | None to build; a remote jaci uses those methods; the tools stay SDK code |
