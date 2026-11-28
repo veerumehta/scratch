@@ -114,8 +114,8 @@ contradictions set, an impact set). Nothing calls a model.
   types, relations with roles, conflict types by weight (`limit_conflict (3)`), severity `minor, major, critical`, the impact table.
   Every label on the page comes from here, none from the page.
 - **Match versions:** one listed. "Cut a match version" snapshots the decided links again (5 links); it marks accepted ones merged.
-- **Contradictions:** the stored set `kn-demo-a + kn-demo-b` has two rows in this order: cooking limit (weight 3, dependents 2, strength
-  firm... the strength word is the taxonomy's, here the number as no labels are declared) and the discard/cooling pair (3, 0, 0). Each shows its two
+- **Contradictions:** the stored set `kn-demo-a + kn-demo-b` has two rows in this order: cooking limit (rank 3, 2, 3: weight, dependents, strength; the strength shows as a
+  number because this taxonomy declares no labels) and the discard/cooling pair (3, 0, 0). Each shows its two
   rules, the reason, confidence and its link proposal: `accepted` with a **revise** button (the setup puts the two conflict links back to
   accepted after cutting; a cut marks them merged, which leaves no button), and an "Assign or comment" box that posts a comment on the link
   proposal. A fourth link (temp_log against cooling_time) is still `proposed` and waits in the review queue (kind link); it is not in the set
@@ -128,7 +128,7 @@ contradictions set, an impact set). Nothing calls a model.
   No incomplete-extraction warning shows because the demo has no run record (`notes.document` is empty); the warning appears when a real run
   failed or lost segments.
 - **Rule graph:** rule `haccp/cooking_temp` in a draft pack: Dependents lists `discard_batch` and `temp_log` with edge type, strength and origin;
-  Cycles says none; Lint lists the taxonomy findings for the draft (likely none or a few infos).
+  Cycles says none; Lint lists whatever the draft's lint finds (I did not check what it reports for this pack).
 
 Expect to look wrong: the page has never been seen in a browser (tables with inline styles, details/summary for blast radius, a `cols` grid for the
 taxonomy); strength words show as numbers when a taxonomy declares no labels; the impact form's run list is empty for seeded runs; "Assign" is a
