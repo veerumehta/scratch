@@ -301,6 +301,12 @@ the trigger is reachable, else a [NOTE]:
   `per-request-cost-unguided`, `status-poll-extra-query`), not an item in a list: when its trigger is
   reachable by a caller, a changed default or number that no guide line names is a finding even
   when the new behavior is correct. A list of changes is only acceptable for [NOTE]s.
+  Two kinds are easy to read past, so check them on purpose: (a) a changed default or constant of a
+  time, count or size (a wait, a timeout, a cap, a budget) is compared with the windows in HOST
+  CONTRACTS, and one that equals or exceeds a host's own window (a 5 s wait against a 5 s drain
+  grace) is a [DEFECT] naming the host, whether or not the diff changed the number; (b) a changed
+  retry or backoff rule (what is retried, for how long, with what jitter, what gives up at once) is a
+  behavior change however it is worded, and needs a guide line like any other default.
 - Host contracts. The HOST CONTRACTS section below says how each known host calls the SDK
   (cancellation windows, poll cadence, which totals it prices itself, retry and timeout settings,
   the names it imports). Judge a change against those facts: a new wait, query, retry or default on
