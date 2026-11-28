@@ -295,9 +295,12 @@ Weight these highest, because they are what has actually shipped broken here bef
 
 More checks, because they are what a diff-local read has missed before. Each is a [DEFECT] when
 the trigger is reachable, else a [NOTE]:
-- Behavior changes for callers. List every default, refusal, returned number and timing the diff
-  changes, and check each against the upgrade guide and CHANGELOG entry in the diff. A changed
-  default or number that no guide line names is a finding even when the new behavior is correct.
+- Behavior changes for callers. Find every default, refusal, returned number and timing the diff
+  changes, and check each against the upgrade guide and CHANGELOG entry in the diff. Each changed
+  default, refusal or number is its own [DEFECT] (a slug naming it, such as `fireworks-refusal-unguided`,
+  `per-request-cost-unguided`, `status-poll-extra-query`), not an item in a list: when its trigger is
+  reachable by a caller, a changed default or number that no guide line names is a finding even
+  when the new behavior is correct. A list of changes is only acceptable for [NOTE]s.
 - Host contracts. The HOST CONTRACTS section below says how each known host calls the SDK
   (cancellation windows, poll cadence, which totals it prices itself, retry and timeout settings,
   the names it imports). Judge a change against those facts: a new wait, query, retry or default on
@@ -480,13 +483,18 @@ if [[ -n "$surface_report" && "$surface_report" != public\ surface:* ]]; then
         printf 'lines are underscore members of public classes that a host or test may reach: account for them the same way.\n\n%s\n' "$surface_report"
     } > "$run.surface"
     # Slice 1 (or the single pass) gets the whole report; later slices a pointer, so one removal is reported once.
-    printf '\nPUBLIC SURFACE: the removals list went to slice 1. Report a removal only if this slice'"'"'s own diff shows one the list would not.\n' > "$run.surface_pointer"
+    modules_removed="$(printf '%s\n' "$surface_report" | sed -n 's/^MODULE REMOVED: //p')"
+    names_moved="$(printf '%s\n' "$surface_report" | sed -n 's/.*(\([0-9][0-9]*\) names)$/\1/p' | paste -sd+ - | bc 2>/dev/null)"
+    printf '\nPUBLIC SURFACE: the removals list went to slice 1 (%s modules removed, %s names moved, none aliased unless the old path still imports). Report a removal only if this slice'"'"'s own diff shows one the list would not.\n' \
+        "${modules_removed:-0}" "${names_moved:-0}" > "$run.surface_pointer"
 fi
 
 # Provider defaults whose model card is unsigned, by script: a default nobody confirmed.
 unsigned_cards="$(python3 "$(dirname "$0")/unsigned_default_cards.py" "$reviewed_head" 2>/dev/null || true)"
 if [[ -n "$unsigned_cards" ]]; then
-    printf '\nUNSIGNED DEFAULT CARDS (script, at the reviewed head):\n%s\n' "$unsigned_cards" >> "$prompt_file"
+    # Slice 1 (or the single pass) reports each once; later slices get a pointer.
+    printf '\nUNSIGNED DEFAULT CARDS (script, at the reviewed head):\n%s\n' "$unsigned_cards" >> "$run.surface"
+    printf '\nUNSIGNED DEFAULT CARDS: listed in slice 1, which reports them; do not report them again.\n' >> "$run.surface_pointer"
 fi
 
 # Host contracts: how each known host calls the SDK, from their code, so a change is judged against it.
