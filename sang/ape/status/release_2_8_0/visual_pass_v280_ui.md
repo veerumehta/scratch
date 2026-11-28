@@ -1,5 +1,12 @@
 # Visual pass: the v280-ui pages (owner checklist)
 
+Start it with these two commands (the server is stopped until you do; the second can be run again to reset the data):
+
+    /Users/sangit/src/.scratch/sang/ape/status/release_2_8_0/visual_pass_v280_ui/start_local.sh
+    /Users/sangit/src/.scratch/sang/ape/status/release_2_8_0/visual_pass_v280_ui/setup_demo.sh
+
+Then open http://localhost:8765/api/v1/vocabulary/ui?pack=vocab-demo-ontology . Stop it with `.../visual_pass_v280_ui/stop_local.sh`.
+
 Branch `v280-ui` (worktree `/Users/sangit/src/japes-v280-ui`, tip `6141f15b` over a merge of v280). Everything here is on
 `/api/v1/vocabulary/ui`; the Ontology page's review panel was refactored onto the same shared script. Node tests with a fake
 DOM pass, but nobody has looked at these pages in a browser. Synthetic data only; no provider key is set, so no provider is called.
@@ -10,7 +17,7 @@ The scripts live in `/Users/sangit/src/.scratch/sang/ape/status/release_2_8_0/vi
 
     cd /Users/sangit/src/.scratch/sang/ape/status/release_2_8_0/visual_pass_v280_ui
     ./start_local.sh          # a throwaway Plato from the v280-ui worktree on :8765, its own sqlite in /tmp/plato-visual-v280-ui
-    ./setup_demo.sh           # the bundled sample packs, a draft of mortgage-vocabulary-demo, 11 made-up proposals in 2 runs
+    ./setup_demo.sh           # the bundled sample packs, two drafts (`vocab-demo-ontology`, an invented demo pack whose manifest declares an ontology file with two entities and one relationship, and the bundled `mortgage-vocabulary-demo`, whose manifest declares a catalog) with 11 made-up proposals each, in 2 runs
     open "http://localhost:8765/api/v1/vocabulary/ui?pack=mortgage-vocabulary-demo"
     ./stop_local.sh           # stops only a listener whose working directory is the v280-ui worktree
 
@@ -20,7 +27,7 @@ proposals to their filed states. Delete `/tmp/plato-visual-v280-ui` for a clean 
 
 ## 2. What to open and what each should do
 
-Pick the draft `mortgage-vocabulary-demo` in each section's picker (the link above preselects it in Review).
+Pick the draft `vocab-demo-ontology` in each section's picker (the link above preselects it in Review). It is a demo pack made up for this pass, not real data.
 
 **Review proposals** (the third section)
 - Strip: Total 11, Pending 10, Matched 1, and High/Medium/Low at 80 and 50 percent (the server's bands). Counts cover both kinds.
@@ -31,14 +38,16 @@ Pick the draft `mortgage-vocabulary-demo` in each section's picker (the link abo
 - Run select: labelled by document and date (`note_a.md ...`). Choosing a run shows Accept all, Reject all and Delete for it.
 - Quick actions tab: accept at or above 0.9 shows its count before the press (2 for Entities: Borrower and Appraiser; 1 for Relationships); reject below 0.3 shows 1 (Misc). Neither
   takes the conflict. Analytics tab: entity, relationship and overall averages.
-- Accepted bar (sticky, bottom): appears once something is accepted. Apply to draft will answer 409 here ("the draft ... declares a
-  catalog, not an ontology file"): this demo pack's manifest declares a catalog. The message should show in the red error box. A
-  successful apply needs a pack whose manifest declares an ontology file; none of the bundled seeds does.
-- Export vocabulary: pack YAML or Turtle download for the chosen draft (18 concepts, 49 relationships for this pack); the note under it
-  gives the counts. Turtle may report what it has no place for (tiers).
+- Accepted bar (sticky, bottom): appears once something is accepted. Accept Borrower and Appraiser, then Apply to draft: it should say
+  "Applied 2 to vocab-demo-ontology (ontology.yaml). Publish the draft from the Packs page." with a "Changes to vocab-demo-ontology"
+  diff to open. Export afterwards shows 4 concepts (2 before). Run `setup_demo.sh` again to reset. On the other draft,
+  `mortgage-vocabulary-demo`, Apply answers 409 ("declares a catalog, not an ontology file") in the red error box, which is the
+  expected refusal for a catalog pack.
+- Export vocabulary: pack YAML or Turtle download for the chosen draft (2 concepts, 1 relationship for the demo pack; 18 and 49 for
+  `mortgage-vocabulary-demo`); the note under it gives the counts. Turtle may report what it has no place for (tiers).
 
 **Extract from documents** (first section)
-- Choose files: a list with sizes in MB and a count. The layers box stays hidden (this pack depends on nothing).
+- Choose files: a list with sizes in MB and a count. The layers box stays hidden (neither demo pack depends on another).
 - Extract with no budget: "name a spend ceiling ... per file". With a budget and the three demo files from
   `plato/data/seed_packs/mortgage_vocabulary_demo/demo/documents/`: each file becomes a run. With no key, expect each run to fail and the
   summary to say Failed 3 with the reasons under Failed files; the bar and "Processing i of n: name" should move. Do NOT add a provider
@@ -61,6 +70,8 @@ against `:8000`'s page if you want to see cards).
 - The Quick-actions counts and the strip re-fetch the whole queue on each change (fine here, slow on a big queue; no paging yet).
 - Quick-action thresholds are two page inputs (0.9, 0.3), not settings; bands come from the server (0.8 and 0.5), so they differ from
   K9's strip until a pack profile sets them. No "auto-accepted" count exists.
+- The demo pack's proposals are invented names; the cards say "The document defines X in its own words" and cite note_a.md and note_b.md,
+  which do not exist.
 - Not built (routed to T4b): per-file new, matched and conflict counts and a set id on the ontology reader, import options, a
   document-type picker, a closure-listing route (the layer picker calls the export route instead).
 - The Ontology page's own errors are unchanged; only the card code moved.

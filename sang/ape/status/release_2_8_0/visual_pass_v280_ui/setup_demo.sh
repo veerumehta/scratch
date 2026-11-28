@@ -10,6 +10,17 @@ post() { curl -sf -X POST -H "Idempotency-Key: $(uuidgen)" -H 'content-type: app
 post packs/initialize '{}'
 curl -sf -X DELETE -H "Idempotency-Key: $(uuidgen)" "$B/packs/drafts/mortgage-vocabulary-demo" >/dev/null || true
 post packs/drafts/mortgage-vocabulary-demo '{"from_version":"0.1.0"}'
+# A made-up pack whose manifest declares an ontology file, so Apply to draft and Export both succeed.
+DEMO=vocab-demo-ontology
+curl -sf -X DELETE -H "Idempotency-Key: $(uuidgen)" "$B/packs/drafts/$DEMO" >/dev/null || true
+post packs/drafts/$DEMO '{}'
 cd /Users/sangit/src/japes-v280-ui
-PYTHONPATH=. /Users/sangit/src/japes/.venv/bin/python "$HERE/seed_review.py" mortgage-vocabulary-demo demo "$DATA/plato.sqlite"
-echo "open http://localhost:$PORT/api/v1/vocabulary/ui?pack=mortgage-vocabulary-demo"
+PY="/Users/sangit/src/japes/.venv/bin/python"
+for part in manifest ontology; do
+  curl -sf -X PUT -H "Idempotency-Key: $(uuidgen)" -H 'content-type: application/json' \
+    -d "$(PYTHONPATH=. "$PY" "$HERE/demo_ontology_pack.py" $part)" "$B/packs/drafts/$DEMO" >/dev/null
+done
+for pack in $DEMO mortgage-vocabulary-demo; do
+  PYTHONPATH=. "$PY" "$HERE/seed_review.py" $pack demo "$DATA/plato.sqlite"
+done
+echo "open http://localhost:$PORT/api/v1/vocabulary/ui?pack=$DEMO"
