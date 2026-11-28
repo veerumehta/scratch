@@ -305,8 +305,11 @@ the trigger is reachable, else a [NOTE]:
   (cancellation windows, poll cadence, which totals it prices itself, retry and timeout settings,
   the names it imports). Judge a change against those facts: a new wait, query, retry or default on
   a path a host calls, a removed or moved name a host imports, a total whose pricing a host does
-  itself. Also a new call, query or retry on a read path a host polls (status, wait, list): each
-  poll pays it, so name the path and the cadence the contracts give, or say the cadence is UNKNOWN.
+  itself. Also a new call, query or retry on a read path any caller polls (status, wait, list),
+  including the SDK's own wait (`wait_for_process` polling `status`), whether or not a known host
+  does: each poll pays it. A new query that can wait a full timeout on every poll is a [DEFECT]
+  unless the diff caches the "query unsupported" answer or gates it; name the path and the cadence
+  the contracts give, or say the cadence is UNKNOWN.
   Cite the section and line you relied on. Say nothing when the diff touches none.
 - A rule widened or narrowed. For a filter, redaction, validation or matching rule the diff changes,
   ask both directions: what does it now let through that it must still block, and what does it
@@ -315,8 +318,15 @@ the trigger is reachable, else a [NOTE]:
   one is a finding, naming the input.
 - The family of a fix. When the diff fixes or guards one site, or adds a clamp, floor or guard at one
   call site (a negative `input_tokens` clamped where one provider reads usage, say), grep the pattern
-  (Grep tool) and list every site of the same shape with its state (fixed here, fixed elsewhere, still open). One of
-  several is a finding naming the open sites; do not report it when the diff already covers them all.
+  (Grep tool) and list
+  every site of the same shape with its state (fixed here, fixed elsewhere, still open). Each site
+  still open is its own [DEFECT] naming file:line (for the negative `input_tokens` clamp, the
+  provider that subtracts two cache buckets with no floor), not a note about the family; do not
+  report any when the diff already covers them all.
+- Compatibility paths. A name kept importable from an old path only by a re-export (often
+  `# noqa: F401`) needs a comment naming it as the kept path and a test that imports it from both
+  locations; without the test a lint cleanup can remove it. A missing test is a [DEFECT]
+  (`reexport-unguarded`). Reading the re-export as proof the old path works is not a check.
 - Defaults are reviewed. A provider default model whose card has an empty `reviewed_by` or
   `reviewed_on` is a [DEFECT] (slug `unsigned-default-card`): the UNSIGNED DEFAULT CARDS section
   below lists them by script when there are any; a default the diff changes to one of them is the
@@ -479,7 +489,7 @@ if [[ -n "$surface_report" && "$surface_report" != public\ surface:* ]]; then
         printf 'Every REMOVED, SIGNATURE, API REMOVED and API CHANGED line below needs an account in the diff or the checkout: an alias '
         printf 'at the old path, a deprecation, a line in the upgrade guide, or an entry in scripts/local/.reviews/accepted.md with a '
         printf 'reason. Report each one with none as a [DEFECT] (slug `unaccounted-removal-<name>`, importance high when a host in the host-contracts note imports it) naming the line; a removal you cannot check is a [NOTE]. MOVED lines are accounted for when the old '
-        printf 'path still imports the name; MODULE REMOVED lines are accounted for by their MOVED or REMOVED lines. REMOVED PRIVATE '
+        printf 'path still imports the name. A MODULE REMOVED line is a [DEFECT], one per package group (slug unaccounted-module-moves-PACKAGE), unless the old path still imports or the guide in this diff lists each old path and its replacement; a docs rule allowing no alias holds only when a release note in the diff lists each new path, and a note outside the diff does not count. REMOVED PRIVATE '
         printf 'lines are underscore members of public classes that a host or test may reach: account for them the same way.\n\n%s\n' "$surface_report"
     } > "$run.surface"
     # Slice 1 (or the single pass) gets the whole report; later slices a pointer, so one removal is reported once.
