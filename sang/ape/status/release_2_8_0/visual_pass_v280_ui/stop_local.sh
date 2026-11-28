@@ -6,5 +6,5 @@ PORT="${1:-8765}"
 PID="$(lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | head -1 || true)"
 [ -z "$PID" ] && { echo "nothing on :$PORT"; exit 0; }
 CWD="$(lsof -a -p "$PID" -d cwd -Fn | sed -n 's/^n//p')"
-[ "$CWD" = "/Users/sangit/src/japes-v280-ui" ] || { echo "pid $PID on :$PORT runs from $CWD, not the v280-ui worktree; not stopping it" >&2; exit 1; }
+[ "$CWD" = "/Users/sangit/src/japes-v280-ui" ] || [ "$CWD" = "/Users/sangit/src/japes-v280-ui2" ] || { echo "pid $PID on :$PORT runs from $CWD, not the v280-ui worktree; not stopping it" >&2; exit 1; }
 kill "$PID" && echo "stopped $PID"

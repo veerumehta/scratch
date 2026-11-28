@@ -2,7 +2,7 @@
 # Start a throwaway Plato from the v280-ui worktree on a free port, on its own sqlite file, with no provider keys.
 # Never touches :8000 or Postgres :55432 and never reads the checkout's .env.
 set -euo pipefail
-WT=/Users/sangit/src/japes-v280-ui
+WT="${WT:-/Users/sangit/src/japes-v280-ui}"
 PY=/Users/sangit/src/japes/.venv/bin/python
 PORT="${1:-8765}"
 DATA="${2:-/tmp/plato-visual-v280-ui}"

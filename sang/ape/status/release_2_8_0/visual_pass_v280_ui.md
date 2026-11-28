@@ -6,6 +6,11 @@ ontology file section you also want rdflib (see section 4); run `install_rdflib.
     /Users/sangit/src/.scratch/sang/ape/status/release_2_8_0/visual_pass_v280_ui/start_local.sh
     /Users/sangit/src/.scratch/sang/ape/status/release_2_8_0/visual_pass_v280_ui/setup_demo.sh
 
+The Knowledge page (`/api/v1/knowledge/ui?pack=kn-demo-a`) lives on branch `v280-ui2` (worktree `/Users/sangit/src/japes-v280-ui2`, off
+`v280-rules`), a different tree from the vocabulary page above, until both are merged into v280. Until then run the two commands with
+`WT=/Users/sangit/src/japes-v280-ui2` in front to see the Knowledge page (the vocabulary demo data is seeded too, but its page is not in that
+tree), and without it for the vocabulary page. After the merge, one tree shows both; point `WT` at it.
+
 Then open http://localhost:8765/api/v1/vocabulary/ui?pack=vocab-demo-ontology . Stop it with `.../visual_pass_v280_ui/stop_local.sh`.
 
 Branch `v280-ui` (worktree `/Users/sangit/src/japes-v280-ui`, tip `ead025ae`, over a merge of v280 that includes T4b). Everything here is on
@@ -97,3 +102,34 @@ works without it. The repo venv does not have it. Two ways, your choice (I insta
   `japes[ontology]`, which is `rdflib` alone); that changes the venv every local Plato here runs from.
 
 The 501 itself is a good thing to look at once: the page should show the server's sentence in the red box and file nothing.
+
+## 5. Knowledge page (branch v280-ui2; start with `WT=/Users/sangit/src/japes-v280-ui2`)
+
+Open `http://localhost:8765/api/v1/knowledge/ui?pack=kn-demo-a`. The data is invented food-safety rules: drafts `kn-demo-a` (three rules
+citing `haccp.md`) and `kn-demo-b` (another kitchen's: a different cooking limit and a cooling rule A lacks), the food-safety taxonomy the knowledge
+tests ship, six link proposals, one reissued document (run `run_kn_doc1`), and the stored results `setup_demo.sh` computed (a match version, a
+contradictions set, an impact set). Nothing calls a model.
+
+- **Taxonomy:** note says "declares its own taxonomy"; lists rule types (`critical_limit`, `corrective_action`, `record_keeping`), link
+  types, relations with roles, conflict types by weight (`limit_conflict (3)`), severity `minor, major, critical`, the impact table.
+  Every label on the page comes from here, none from the page.
+- **Match versions:** one listed. "Cut a match version" snapshots the decided links again (5 links); it marks accepted ones merged.
+- **Contradictions:** the stored set `kn-demo-a + kn-demo-b` has two rows in this order: cooking limit (weight 3, dependents 2, strength
+  firm... the strength word is the taxonomy's, here the number as no labels are declared) and the discard/cooling pair (3, 0, 0). Each shows its two
+  rules, the reason, confidence and its link proposal: `accepted` with a **revise** button (the setup puts the two conflict links back to
+  accepted after cutting; a cut marks them merged, which leaves no button), and an "Assign or comment" box that posts a comment on the link
+  proposal. A fourth link (temp_log against cooling_time) is still `proposed` and waits in the review queue (kind link); it is not in the set
+  because a version holds decided links only. "Find contradictions" re-runs it: sources `draft:kn-demo-a, draft:kn-demo-b`, the version in the list.
+- **Impact:** pack side prefilled `draft:kn-demo-a`; the run list offers only succeeded runs (none here: the demo run `run_kn_doc1` has
+  proposals but no run record, so the list is empty and Analyze cannot be used from the form; the stored result is opened from the second list).
+  The stored result: summary pills (modified 1, removed 1, added 1, unchanged 1), a table ranked as served: `cooking_temp` modified
+  (severity `critical`, red, blast radius 2 dependents, diff `condition.value: 165 -> 170`), `discard_batch` removed (critical, red), `cooling_time` added
+  (`major`, amber), unchanged hidden unless "Everything" is picked. Severity colors come from the position on the scale (top red, middle amber).
+  No incomplete-extraction warning shows because the demo has no run record (`notes.document` is empty); the warning appears when a real run
+  failed or lost segments.
+- **Rule graph:** rule `haccp/cooking_temp` in a draft pack: Dependents lists `discard_batch` and `temp_log` with edge type, strength and origin;
+  Cycles says none; Lint lists the taxonomy findings for the draft (likely none or a few infos).
+
+Expect to look wrong: the page has never been seen in a browser (tables with inline styles, details/summary for blast radius, a `cols` grid for the
+taxonomy); strength words show as numbers when a taxonomy declares no labels; the impact form's run list is empty for seeded runs; "Assign" is a
+comment on the link proposal, not an assignment field; finding matches (the model step) is not on the page at all (it spends money).
