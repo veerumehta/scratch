@@ -37,3 +37,9 @@ def test_the_spec_diff_reports_removed_paths_properties_required_and_enum_values
     assert any("became required" in line for line in report["API CHANGED"])
     assert any("lost" in line for line in report["API CHANGED"])
     assert p.api_report(old, None) == {}
+
+
+def test_private_slots_and_methods_of_a_public_class_are_collected():
+    fn = ast.parse("class C:\n    def m(self):\n        self._slot: int | None = None\n        self.public = 1\n        self.__dunder = 2\n").body[0].body[0]
+
+    assert p._self_attributes(fn) == {"_slot"}

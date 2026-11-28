@@ -11,6 +11,7 @@ types. Each line is a removal or a change that can break a caller:
 
     MODULE REMOVED    a file under a root is gone (a name inside it is reported as moved when it appears elsewhere)
     REMOVED           a public name is gone from a module that remains
+    REMOVED PRIVATE   an underscore method or ``self._x`` attribute of a public class is gone from the whole tree
     MOVED             the name is gone from its module and defined in another module of the new tree
     SIGNATURE         a parameter was removed, renamed, reordered, made required, or a default changed
     API REMOVED       a path, operation, schema, or property is gone from the OpenAPI spec
@@ -61,6 +62,18 @@ def _signature(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> dict:
             "var_positional": a.vararg is not None, "var_keyword": a.kwarg is not None}
 
 
+def _self_attributes(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> set[str]:
+    """Underscore attributes a method assigns on ``self`` (the private slots a host or test may reach)."""
+    names: set[str] = set()
+    for node in ast.walk(fn):
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AnnAssign) else []
+        for target in targets:
+            if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name) and target.value.id == "self"
+                    and target.attr.startswith("_") and not target.attr.startswith("__")):
+                names.add(target.attr)
+    return names
+
+
 def _surface(rev: str, path: str) -> dict[str, tuple[str, dict | None]]:
     try:
         tree = ast.parse(_git("show", f"{rev}:{path}"))
@@ -73,8 +86,13 @@ def _surface(rev: str, path: str) -> dict[str, tuple[str, dict | None]]:
         elif isinstance(node, ast.ClassDef) and not node.name.startswith("_"):
             out[node.name] = ("class", None)
             for member in node.body:
-                if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)) and not member.name.startswith("_"):
-                    out[f"{node.name}.{member.name}"] = ("func", _signature(member))
+                if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if not member.name.startswith("_"):
+                        out[f"{node.name}.{member.name}"] = ("func", _signature(member))
+                    elif not member.name.startswith("__"):
+                        out[f"{node.name}.{member.name}"] = ("private", None)
+                    for attr in _self_attributes(member):
+                        out.setdefault(f"{node.name}.{attr}", ("private", None))
         elif isinstance(node, (ast.Assign, ast.AnnAssign)):
             for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
                 if isinstance(target, ast.Name) and not target.id.startswith("_"):
@@ -107,14 +125,23 @@ def _signature_change(old: dict, new: dict) -> str | None:
 
 
 def _classify(report: dict[str, list[str]], moved: dict[tuple[str, str], int], path: str, names: list[str],
-              new_defs: dict[str, list[str]]) -> None:
-    """A name gone from ``path`` is MOVED when another module of the new tree defines it, else REMOVED."""
+              new_defs: dict[str, list[str]], private_old: dict[str, dict]) -> None:
+    """A name gone from ``path`` is MOVED when another module of the new tree defines it, else REMOVED; a private
+    member (underscore method or ``self`` attribute of a public class) is REMOVED PRIVATE only when no module of the new tree
+    still defines it."""
     for name in names:
         where = [p for p in new_defs.get(name, []) if p != path]
-        if where:
+        if name in private_old.get(path, {}):
+            if name not in new_defs:
+                report["REMOVED PRIVATE"].append(f"{path} :: {name}")
+        elif where:
             moved[(path, where[0])] += 1
         else:
             report["REMOVED"].append(f"{path} :: {name}")
+
+
+def _private(surface: dict, path: str) -> dict[str, dict]:
+    return {path: {name: True for name, (kind, _) in surface.items() if kind == "private"}}
 
 
 def python_report(old: str, new: str, roots: tuple[str, ...]) -> dict[str, list[str]]:
@@ -131,10 +158,11 @@ def python_report(old: str, new: str, roots: tuple[str, ...]) -> dict[str, list[
         old_files, new_files = set(_python_files(old, root)), set(_python_files(new, root))
         for path in sorted(old_files - new_files):
             report["MODULE REMOVED"].append(path)
-            _classify(report, moved, path, sorted(_surface(old, path)), new_defs)
+            before = _surface(old, path)
+            _classify(report, moved, path, sorted(before), new_defs, _private(before, path))
         for path in sorted(old_files & new_files):
             before, after = _surface(old, path), new_surfaces[path]
-            _classify(report, moved, path, [n for n in sorted(before) if n not in after], new_defs)
+            _classify(report, moved, path, [n for n in sorted(before) if n not in after], new_defs, _private(before, path))
             for name in sorted(before):
                 if name in after and before[name][0] == "func" and after[name][0] == "func":
                     reason = _signature_change(before[name][1], after[name][1])
@@ -197,7 +225,7 @@ def api_report(old: dict | None, new: dict | None) -> dict[str, list[str]]:
 
 
 def render(report: dict[str, list[str]], summary: bool) -> str:
-    order = ("MODULE REMOVED", "REMOVED", "MOVED", "SIGNATURE", "API REMOVED", "API CHANGED")
+    order = ("MODULE REMOVED", "REMOVED", "REMOVED PRIVATE", "MOVED", "SIGNATURE", "API REMOVED", "API CHANGED")
     lines: list[str] = []
     for kind in order:
         items = report.get(kind, [])

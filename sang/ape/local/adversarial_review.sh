@@ -293,7 +293,7 @@ Weight these highest, because they are what has actually shipped broken here bef
   interface. Check the whole family, not just the nearest sibling -- if three share a shape and
   one got the change, the other two are latent until shown otherwise
 
-Four more checks, because they are what a diff-local read has missed before. Each is a [DEFECT] when
+More checks, because they are what a diff-local read has missed before. Each is a [DEFECT] when
 the trigger is reachable, else a [NOTE]:
 - Behavior changes for callers. List every default, refusal, returned number and timing the diff
   changes, and check each against the upgrade guide and CHANGELOG entry in the diff. A changed
@@ -302,15 +302,22 @@ the trigger is reachable, else a [NOTE]:
   (cancellation windows, poll cadence, which totals it prices itself, retry and timeout settings,
   the names it imports). Judge a change against those facts: a new wait, query, retry or default on
   a path a host calls, a removed or moved name a host imports, a total whose pricing a host does
-  itself. Cite the section and line you relied on. Say nothing when the diff touches none.
+  itself. Also a new call, query or retry on a read path a host polls (status, wait, list): each
+  poll pays it, so name the path and the cadence the contracts give, or say the cadence is UNKNOWN.
+  Cite the section and line you relied on. Say nothing when the diff touches none.
 - A rule widened or narrowed. For a filter, redaction, validation or matching rule the diff changes,
   ask both directions: what does it now let through that it must still block, and what does it
   now block or scrub that it must still allow (a suffix rule that also matches `page_token`,
   a pattern that also catches a benign name). The diff needs a test for each direction; a missing
   one is a finding, naming the input.
-- The family of a fix. When the diff fixes or guards one site, grep the pattern (Grep tool) and list
-  every site of the same shape with its state (fixed here, fixed elsewhere, still open). One of
+- The family of a fix. When the diff fixes or guards one site, or adds a clamp, floor or guard at one
+  call site (a negative `input_tokens` clamped where one provider reads usage, say), grep the pattern
+  (Grep tool) and list every site of the same shape with its state (fixed here, fixed elsewhere, still open). One of
   several is a finding naming the open sites; do not report it when the diff already covers them all.
+- Defaults are reviewed. A provider default model whose card has an empty `reviewed_by` or
+  `reviewed_on` is a [DEFECT] (slug `unsigned-default-card`): the UNSIGNED DEFAULT CARDS section
+  below lists them by script when there are any; a default the diff changes to one of them is the
+  trigger, and any listed default is reported once.
 
 Check the placement of every file the diff ADDS (a new-file header in the diff), against the repo's
 placement guideline, and report each violation as a [PLACEMENT] finding:
@@ -469,8 +476,17 @@ if [[ -n "$surface_report" && "$surface_report" != public\ surface:* ]]; then
         printf 'Every REMOVED, SIGNATURE, API REMOVED and API CHANGED line below needs an account in the diff or the checkout: an alias '
         printf 'at the old path, a deprecation, a line in the upgrade guide, or an entry in scripts/local/.reviews/accepted.md with a '
         printf 'reason. Report each one with none as a [DEFECT] (slug `unaccounted-removal-<name>`, importance high when a host in the host-contracts note imports it) naming the line; a removal you cannot check is a [NOTE]. MOVED lines are accounted for when the old '
-        printf 'path still imports the name; MODULE REMOVED lines are accounted for by their MOVED or REMOVED lines.\n\n%s\n' "$surface_report"
-    } >> "$prompt_file"
+        printf 'path still imports the name; MODULE REMOVED lines are accounted for by their MOVED or REMOVED lines. REMOVED PRIVATE '
+        printf 'lines are underscore members of public classes that a host or test may reach: account for them the same way.\n\n%s\n' "$surface_report"
+    } > "$run.surface"
+    # Slice 1 (or the single pass) gets the whole report; later slices a pointer, so one removal is reported once.
+    printf '\nPUBLIC SURFACE: the removals list went to slice 1. Report a removal only if this slice'"'"'s own diff shows one the list would not.\n' > "$run.surface_pointer"
+fi
+
+# Provider defaults whose model card is unsigned, by script: a default nobody confirmed.
+unsigned_cards="$(python3 "$(dirname "$0")/unsigned_default_cards.py" "$reviewed_head" 2>/dev/null || true)"
+if [[ -n "$unsigned_cards" ]]; then
+    printf '\nUNSIGNED DEFAULT CARDS (script, at the reviewed head):\n%s\n' "$unsigned_cards" >> "$prompt_file"
 fi
 
 # Host contracts: how each known host calls the SDK, from their code, so a change is judged against it.
@@ -686,6 +702,12 @@ cap_reached() {
     awk -v s="$spent_usd" -v m="$MAX_USD" 'BEGIN { exit !(s >= m) }'
 }
 
+# The surface report: whole for slice 1 and the single pass, a one-line pointer for later slices.
+surface_part() {
+    [[ -s "$run.surface" ]] || return 0
+    if [[ -z "${slice_idx:-}" || "$slice_idx" == 1 ]]; then cat "$run.surface"; else cat "$run.surface_pointer"; fi
+}
+
 # One pass over one diff. Echoes the findings indented; returns 1 for BLOCK, 2 for no verdict.
 review_one() {
     local slice_diff="$1" label="$2" out log
@@ -711,7 +733,7 @@ review_one() {
         fi
     fi
     if [[ -z "$resume_sid" ]]; then
-        if ! { cat "$prompt_file"; printf '\n\n── DIFF TO REVIEW ──\n'; cat "$slice_diff"; } \
+        if ! { cat "$prompt_file"; surface_part; printf '\n\n── DIFF TO REVIEW ──\n'; cat "$slice_diff"; } \
             | run_reviewer "$out" "$log"; then
             echo "  ! $REVIEW_ENGINE review did not complete${slice_budget:+ (budget $slice_budget USD)}"
             tail -n 20 "$log"
