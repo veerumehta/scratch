@@ -65,3 +65,40 @@ def test_a_message_file_ignores_git_comment_lines_and_reports_hard_findings_only
 
 def test_the_self_test_passes():
     assert checker.self_test() == 0
+
+
+def _repo(tmp_path, monkeypatch):
+    """A repo whose origin/plato is the base and whose origin/main already holds a published commit that mentions K9."""
+    import subprocess
+
+    def run(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    run("init", "-q", "-b", "plato")
+    run("config", "user.email", "t@example.com")
+    run("config", "user.name", "t")
+    (tmp_path / "f.txt").write_text("base\n")
+    run("add", "f.txt")
+    run("commit", "-q", "-m", "base")
+    run("update-ref", "refs/remotes/origin/plato", "HEAD")
+    (tmp_path / "f.txt").write_text("published\n")
+    run("commit", "-q", "-am", "published release: K9 mirror pages")
+    run("update-ref", "refs/remotes/origin/main", "HEAD")
+    monkeypatch.chdir(tmp_path)
+    return run
+
+
+def test_a_commit_already_on_an_origin_ref_is_not_scanned(tmp_path, monkeypatch):
+    run = _repo(tmp_path, monkeypatch)
+    (tmp_path / "f.txt").write_text("new\n")
+    run("commit", "-q", "-am", "plain new work")
+    fails, _ = checker.check(["origin/plato..plato"])
+    assert fails == []
+
+
+def test_an_added_plan_code_in_a_new_commit_is_still_caught(tmp_path, monkeypatch):
+    run = _repo(tmp_path, monkeypatch)
+    (tmp_path / "f.txt").write_text("new\n")
+    run("commit", "-q", "-am", "job lint gates K3 K4")
+    fails, _ = checker.check(["origin/plato..plato"])
+    assert len(fails) == 1 and "message line 1" in fails[0]

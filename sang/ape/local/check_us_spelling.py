@@ -188,8 +188,8 @@ def added_lines(rng: str):
 
 
 def commit_messages(rng: str):
-    """(short sha, message) of each commit in the range."""
-    out = git("log", "--format=%h%x00%B%x01", rng)
+    """(short sha, message) of each commit in the range that no origin ref holds yet: a published message cannot change."""
+    out = git("log", "--format=%h%x00%B%x01", rng, "--not", "--remotes=origin")
     for chunk in out.split("\x01"):
         if "\x00" in chunk:
             sha, message = chunk.strip("\n").split("\x00", 1)
