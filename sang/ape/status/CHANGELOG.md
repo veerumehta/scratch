@@ -12,6 +12,15 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 - **Knowledge Hub port groundwork, part 1: the protocol is typed (+348 / -61 lines in code and tests, +21 in the upgrade notes, 3 files).** `KnowledgeHubLike` keeps its name and import paths and is now the union of seven ports (entities, documents, triples, ontologies, global config, collections, lifecycle) in `kh_protocol.py`, each method with the parameters and return type of `KnowledgeHubClient`; `get_document_metadata`, `get_collection`, `in_workspace`, `strict` and `close` join it (they were called from the fabric and server but missing, so mypy reported them). `tests/test_kh_protocol.py` gains a signature guard: parameter names, kinds, defaults and async-ness of every protocol method against both backends (191 cases). The mock needed no change: its parameters match the client's, and only its return annotations are narrower (`create_entity` and `update_entity` never answer `None`). `is_mock` stays an attribute outside the protocol, since a data member makes `issubclass` raise. Fabric stores are not re-annotated per port (mypy reports 4187 errors on the tree before and 4195 after: the typed protocol flags fabric and tool call sites that pass `**kwargs` or use an `Optional` return unchecked, and clears the ones for the missing members). Notes in `docs/UPGRADING_2_8_1.md`.
 
+### 2.8.0 leftovers (+191 / -30 lines, 19 files)
+
+- Split scorer: an explicit empty gold fails a run that produced spans (score 0, extras counted); no gold at all still scores 1.0.
+- Vocabulary review page: a load lists the shown kind once and counts the floor and ceiling against that queue; typing in either field lists nothing (before: two lists per keystroke). `proposal_review.js` `load()` returns the proposals it read.
+- `RETRYABLE_STATUSES` importable from `jazzx_plato_client.client` again.
+- Plato passes `strict=` and `auth=` to `authoring_service` (a vocabulary run's tier ownership was unwritable in strict mode with auth wired).
+- `start_and_wait`: only 408 is a timed-out wait; 504 is an error result (`WAIT_TIMED_OUT_STATUS`).
+- Tests: poll constants named (two files), `_Score` no longer imported, a foreign `prop_` id renamed is pinned, the git-spawning env-template tests scrub `GIT_DIR` and its family; the committed OpenAPI spec and generated types follow the guideline-runs docstring.
+
 ### Record-review fixes (+107 / -25 lines, 11 files)
 
 - `write_conflict_as_409` on the demos, figures and guidelines routers (the family beside vocabulary review, policy extract, knowledge and rule-fix); the guideline-run route answers 202 with `marked_stale: null` when only the stale marking collides, since the run is already submitted.
