@@ -18,3 +18,11 @@ A note, not a plan: what 2.8.0 left open by choice, for the owner to pick from w
 ## Not proven
 
 - Migration 0045 on its own and the whole alembic chain (`upgrade head`, `downgrade 0044`, `upgrade head`) on Postgres: the test role cannot create a database or write to schema `public`. Needs a database URL with that right, or a created database.
+
+## From the dev squash reviews (2026-11-30; 2.8.1, not dev)
+
+- `plato/api/demos.py`, `plato/api/figures.py`, `plato/api/guidelines.py`: the routers lack `write_conflict_as_409`, so a `ProposalWriteConflict` there is a 500 (the same family as the PR 139 conflict fix, which mapped the vocabulary review, policy extract, knowledge and rule-fix routers; do the family together).
+- `plato/app.py` (`authoring_service` call): passes no `strict=` or `auth=`, so `VocabularyContext.writable` may be false for every layer in strict mode with auth wired (pre-existing line; verify when taken).
+- `plato/app.py`: vocabulary runs now go through `runtime.llm` (the runtime's provider routing and cost tracker) instead of a bare `LLMManager()`; no guide line names it (add one to the upgrade notes).
+- `jazzx_sdk/processes/flowable.py`: `status`, `signal`, `cancel` and the history reads put the instance id into the path unquoted (`summary` quotes it); any 504 reads as `timed_out` in `start_and_wait` although the process may never have started; a 404 on page 0 of `find_definitions` answers an empty search with no error, so a launcher pointed at a host without the wrapper API reads as "no such definition".
+- Not 2.8.1: the `project_id` business key and optional `process_type` on the `process_start_api` shape (shipped in 2.8.0).
