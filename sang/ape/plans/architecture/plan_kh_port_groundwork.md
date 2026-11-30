@@ -3,8 +3,63 @@
 Author: Virendra Mehta <virendra.mehta@jazzx.ai>
 
 This is a work brief for Claude Code. It describes four changes to make in this repository
-(`japes`). Read it fully before starting, then work through the four parts in order. Each part
-is one commit.
+(`japes`). Read it fully before starting, then work through the parts in order. Each part is one
+commit. Parts 1 to 4 are the groundwork. Parts 5 to 8 make japes' calls to the Knowledge Hub fewer
+and cheaper, and depend on the groundwork being in place.
+
+## Status
+
+**Parts 1 to 4 are reported done on the local branch `v281` (head `579e8958`), not yet pushed.**
+This comes from the session that works on that branch, on 30 Nov 2026. The author of this brief
+has not seen the code, so treat the details below as reported until the branch is on the remote.
+**Parts 5 to 8 are not started.**
+
+What is reported on `v281`:
+
+| Part | Where | Notes |
+|---|---|---|
+| 1. Typed protocol | `jazzx_sdk/clients/kh_protocol.py`, `tests/test_kh_protocol.py` | Per-port protocols and a signature guard. Adds `get_document_metadata`, `get_collection`, `in_workspace`, `strict`, `close`. |
+| 2. Contract suite | `jazzx_sdk/clients/kh_contract.py`, `tests/contracts/` | Runs on the mock and on the HTTP client over `ASGITransport`, plus a fabric smoke. 10 strict xfails and capability skips, each with a reason. |
+| 3. Backend by name | `jazzx_sdk/clients/kh_backends.py`, `config/backend_names.py`, `client_layer.py`, `fabric/config.py`, `fabric/fabric.py` | `JAPES_KH_BACKEND`, default `auto`; built-ins `http` and `mock`; entry-point group `jazzx_sdk.kh_backends`. |
+| 4. Timing and counting | `jazzx_sdk/clients/kh_metering.py`, `tests/contracts/test_kh_call_baseline.py` | `MeteredKnowledgeHub` wrapper, spans named `kh.<method>`, histogram `jazzx.kh.call.duration`, `KhCallTally` collector, pinned baseline counts. |
+
+Reported departures from this brief:
+
+- **Mock ids are UUIDs now** (entity, collection, ontology, document). Code that reads mock ids
+  is affected; the 2.8.1 upgrade note lists it as breaking.
+- **`is_mock` is not a protocol member.** A data member makes `issubclass` raise on a
+  `runtime_checkable` protocol, so it stays a documented attribute.
+- **Part 1 step 7 was skipped:** fabric stores are not annotated with the narrowest port.
+- **The mock HTTP app serves about 7 routes,** so most of the contract suite's `http` column is
+  capability skips. The HTTP client's behaviour is therefore much less pinned than the mock's.
+- **mypy is not a gate** on this tree; it was not clean before the work.
+- **`ClientLayer.knowledge_hub` now returns the metered wrapper,** which the upgrade note lists
+  as breaking for code that checks the client's class.
+
+What this means for Parts 5 to 8:
+
+- Start from `v281` once it is pushed, not from `dev`.
+- The baseline to lower is the one in `tests/contracts/test_kh_call_baseline.py` on that branch.
+- "Keep the contract suite green for every implementation" is a weak guard on the HTTP side
+  while the mock app serves so few routes. Before Part 7 changes how `get`, `list` and triples
+  are filtered, extend the mock app to the routes those calls use, so the HTTP path is tested.
+
+For reference, the last state checked directly: `main` at the `v2.8.0` tag (commit `18fca1a`),
+where none of this exists.
+
+The branch carrying this brief has `dev` at 2.8.0 merged in. Three things
+2.8.0 changed that this work has to respect:
+
+- **Service URLs are logged without credentials.** `ClientLayer.knowledge_hub` and the mock
+  clients now pass URLs through `jazzx_sdk.failures.without_userinfo` before logging. When Part 3
+  moves the construction code into registry factories, the moved log lines keep that call.
+- **The mock's collection-name bookkeeping changed** for workspace copies (`mocks.py`: a copy
+  carries its base's name, and only the base drops it). Part 2's workspace cases must pin the
+  2.8.0 behaviour.
+- **Router factories are the established way to serve routes from the SDK.** 2.8.0 added
+  `jazzx_sdk/server/routes/ontology_api.py` and `knowledge_api.py`, each exposing
+  `create_*_router` functions. Nothing in this brief adds routes, but later work that serves the
+  fabric over HTTP should follow that shape.
 
 ## Why
 
@@ -29,8 +84,8 @@ Four things are missing:
 - **`KnowledgeHubLike` keeps its name and import paths** (`jazzx_sdk.clients.KnowledgeHubLike`
   and `jazzx_sdk.clients.kh_protocol.KnowledgeHubLike`). About 56 references use it.
 - **No new implementation is written here.** Do not add an in-process or database backend.
-- **Do not fix the call patterns** (for example `fabric.graph.traverse` issuing one query per
-  subject). Part 4 measures them; fixing them is separate work.
+- **Parts 1 to 4 do not fix the call patterns** (for example `fabric.graph.traverse` issuing one
+  query per subject). Part 4 measures them; Parts 5 to 8 fix them.
 - **The Knowledge Hub service is not touched.** This brief is japes only.
 
 ## What is true in the code today
@@ -167,8 +222,8 @@ today.
 2. Register two built-in names: `http` and `mock`. Each factory contains the construction code
    that is in `ClientLayer.knowledge_hub` today, moved, not rewritten.
 3. Let other packages register a name through an entry-point group (`register_installed` on the
-   registry). Name the group `jazzx_sdk.kh_backends`. Document the two names reserved for later
-   work, `in_process` and `db`; do not register them.
+   registry). Name the group `jazzx_sdk.kh_backends`. Document the name reserved for the
+   implementation that will run inside the Knowledge Hub, `in_process`; do not register it.
 4. Add `KH_BACKENDS` handling to `jazzx_sdk/config/backend_names.py`. The recognized set is
    `auto` plus whatever the registry holds, so it cannot be a fixed tuple; follow the module's
    existing `check_backend` shape.
@@ -239,6 +294,76 @@ When the call patterns are fixed later, these numbers are what will be lowered.
 wrapper around the mock), the baseline test passes, and a span and a histogram point are visible
 in a test using the in-memory OpenTelemetry exporters.
 
+## Parts 5 to 8: fewer and cheaper calls
+
+Do these only after Parts 1 to 4 are merged. Each one must lower a number in
+`tests/contracts/test_kh_call_baseline.py`; change the asserted number in the same commit and say
+in the commit message what it was and what it is now. Each must keep the Part 2 contract suite
+and the fabric smoke green for every implementation, and return the same results as before for
+every caller.
+
+None of these may depend on a Knowledge Hub change. Where the best fix needs a route or an index
+the hub does not have, do what is possible in japes and record the rest in the report.
+
+### Part 5: read a graph once per traversal
+
+`KGStore.traverse` (`jazzx_sdk/fabric/graph/store.py`) calls `self.query` once per subject per
+hop. Each `query` calls `read_triples`, and `KnowledgeHubClient.read_triples` pages through every
+triple in the collection and filters `subject` and `predicate` on the client. So a traversal
+reads the whole collection once per subject per hop.
+
+- Read the collection's triples once per traversal and walk the hops in memory.
+- Keep the result identical: same triples, same order, same `max_hops`, `predicate_filter` and
+  visited-subject behaviour. Add a test that compares old and new output on a graph with a
+  cycle, a fan-out and a predicate filter before removing the old path.
+- A very large collection makes one full read expensive. Keep the existing per-subject path
+  reachable behind a size threshold or an argument, and state the choice in the docstring.
+
+### Part 6: one collection lookup per fabric
+
+Each of the 13 stores built by `CanonicalObjectStore` (`fabric/canonical/store/`) keeps its own
+`_collection_id` and calls `find_collection_by_name` on first use, and `find()` keeps another.
+All of them look up the same collection, `jazzx-canonical-objects`.
+
+- Resolve the collection once per `CanonicalObjectStore` and share it with the stores it builds.
+- **Workspaces.** Inside a workspace the hub answers the same name with a different id after the
+  first write (`docs/FABRIC_WORKSPACES.md`). The shared value must not be reused across workspace
+  scopes or across a first write. If that cannot be made provably safe with the contract suite's
+  workspace cases, share the lookup only outside a workspace and say so.
+- `PolicyStore` is deliberately not a subclass of `_EntityStore`; give it the shared lookup
+  without forcing it into that shape.
+
+### Part 7: filter on the server where the hub can
+
+- **Canonical `get`** (`_EntityStore.get`) queries by `name` and `entity_type` across every
+  collection. Add the canonical collection to the filter. Check the workspace cases first: a
+  record written before a workspace copy must still be found after it.
+- **Canonical `list`** reads up to 500 rows and filters `pack_id` in Python. Where the
+  implementation can filter on `pack_id` (through `filter_entities` on an indexed field), do it
+  there; otherwise keep the current path. `CanonicalObjectStore.required_indexes()` already names
+  the fields that need a hub index, so add `pack_id` there if it is missing.
+- **Triples.** `read_triples` filters `subject` and `predicate` on the client. Use
+  `filter_entities` for them when the implementation reports those fields as indexed, and fall
+  back to today's path when it does not.
+- The Knowledge Hub caps indexed entity fields at 5 globally and creates indexes asynchronously,
+  as a provisioning step. Do not create indexes at query time. Detect, use if present, fall back
+  if not, and list in the report which fields would need an index.
+
+### Part 8: batch reads and writes at the seam
+
+Callers that need several records issue one call each. The hub has no batch entity routes yet,
+so this part adds the seam without changing the wire.
+
+- Add helper functions beside the protocol for reading many entities by id and creating many
+  entities. Each uses a native batch method when the implementation has one, and otherwise runs
+  the single calls concurrently with a small bound.
+- Add the two batch methods to the protocol as an optional port, separate from
+  `KnowledgeHubLike`, so existing implementations still conform.
+- Use the helpers in `CanonicalObjectStore.put_case_file`, which writes several records for one
+  case, and anywhere else the baseline shows a loop of single calls.
+- Concurrency changes ordering and error behaviour. Results come back in input order, and the
+  first failure is raised after the in-flight calls settle; pin both in tests.
+
 ## Verifying the work
 
 Run after each part, and all of it before finishing:
@@ -270,10 +395,12 @@ before touching it.
 
 ## Commits and version
 
-- Four commits, one per part, in order. Each leaves the suite green.
+- One commit per part, in order. Each leaves the suite green. Parts 1 to 4 can be reviewed and
+  merged before Parts 5 to 8 start.
 - Do not bump the version or edit release notes unless asked. If a public symbol changed shape
   (the protocol's signatures did), add a short entry to the upgrading notes in `docs/` describing
-  it, following `docs/UPGRADING_2_7_8_AND_2_7_9.md`.
+  it, following `docs/UPGRADING_2_8_0.md`. 2.8.0 is tagged, so the entry belongs in the
+  note for the version this work ships in (2.8.1 or later).
 - Do not open a pull request unless asked.
 
 ## Report back
@@ -282,7 +409,8 @@ When finished, report:
 
 - Every place the mock and the HTTP client disagreed, and what you did about each.
 - Every `xfail` and capability skip in the contract suite, with its reason.
-- The call counts the baseline test recorded.
+- The call counts the baseline test recorded, and for Parts 5 to 8 the before and after numbers.
+- Every improvement that is blocked on a Knowledge Hub route or index, and what it needs.
 - Anything in this brief that turned out to be wrong about the code.
 - Anything you left undone, and why.
 
