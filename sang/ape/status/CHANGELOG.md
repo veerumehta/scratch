@@ -17,6 +17,7 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 - `write_conflict_as_409` on the demos, figures and guidelines routers (the family beside vocabulary review, policy extract, knowledge and rule-fix); the guideline-run route answers 202 with `marked_stale: null` when only the stale marking collides, since the run is already submitted.
 - Flowable launcher: `summary` errors on a 200 that is not a JSON object; `find_definitions` errors on 404 instead of reading as an empty search; instance and definition ids are quoted through one `_segment` helper in status, cancel, history, steps, signal and definition reads.
 - JSON-LD remote-context gate fails closed on text it cannot decode; `UPGRADING_2_8_0` llm-wiring sentence corrected (`llm_for`, not `pack_store_for`).
+- Review round 2 (+57 / -21 lines, 6 files): every launcher read refuses a 200 that is not a JSON object through one `_object` check (`_get`, status, history, start, summary); the signal's execution id is quoted; the `knowledge_hub` scope claims are applied in `ClientLayer` so a backend from an entry point gets them as the built-in does; `UPGRADING_2_8_1` marks its breaking entries (host-written backends, mock ids, the metered client's class, launcher callers) and notes the demo replay's two 409 meanings.
 - Tests: 409 on figures updates, guideline-run collision, summary and 404 cases, path quoting, undecodable JSON-LD.
 
 ## [2.8.0] - unreleased
