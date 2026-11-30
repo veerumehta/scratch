@@ -12,6 +12,18 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 - **Knowledge Hub port groundwork, part 1: the protocol is typed (+348 / -61 lines in code and tests, +21 in the upgrade notes, 3 files).** `KnowledgeHubLike` keeps its name and import paths and is now the union of seven ports (entities, documents, triples, ontologies, global config, collections, lifecycle) in `kh_protocol.py`, each method with the parameters and return type of `KnowledgeHubClient`; `get_document_metadata`, `get_collection`, `in_workspace`, `strict` and `close` join it (they were called from the fabric and server but missing, so mypy reported them). `tests/test_kh_protocol.py` gains a signature guard: parameter names, kinds, defaults and async-ness of every protocol method against both backends (191 cases). The mock needed no change: its parameters match the client's, and only its return annotations are narrower (`create_entity` and `update_entity` never answer `None`). `is_mock` stays an attribute outside the protocol, since a data member makes `issubclass` raise. Fabric stores are not re-annotated per port (mypy reports 4187 errors on the tree before and 4195 after: the typed protocol flags fabric and tool call sites that pass `**kwargs` or use an `Optional` return unchecked, and clears the ones for the missing members). Notes in `docs/UPGRADING_2_8_1.md`.
 
+### Contract suite: workspaces and the mock HTTP app (+118 / -23 lines, 6 files)
+
+- `WorkspacesContract` runs through a `kh_workspace(id)` fixture (a real client's `in_workspace`, the mock's `workspaces.view`): four cases (write goes to a copy and the base never changes; another workspace and the base keep the base; the base id answers with the copy inside the workspace only and the copy carries its base's name; the name finds the copy inside and the base outside), now run on the mock and the metered mock as well as http. `needs()` takes several capabilities.
+- Mock HTTP app: collection list (the hub's `{collections, total_records}` wrapper), create, get-by-name, entity filter and entity delete. The http column now declares entity filter, entity delete and collection writes; one strict xfail records that the real client answers the list wrapper as a one-item list (the fabric's `listing()` unwraps it). `NOT_MOCKED` shrinks by five.
+- Not a contract case: the mock's "only the base drops the name" rule is a mock `delete_collection` rule and `delete_collection` is not on the port; it stays pinned by `tests/fabric/entities/test_workspace_copy_on_write.py`.
+
+### Review round 3 fixes (+55 / -9 lines, 7 files)
+
+- Split scorer: only an empty list of documents is an explicit empty gold; a gold with no segments annotated scores 1.0 as before.
+- Vocabulary page: clearing the pack empties the counts with the cards.
+- Posture wiring test moved to `tests/plato/`.
+
 ### 2.8.0 leftovers (+191 / -30 lines, 19 files)
 
 - Split scorer: an explicit empty gold fails a run that produced spans (score 0, extras counted); no gold at all still scores 1.0.
