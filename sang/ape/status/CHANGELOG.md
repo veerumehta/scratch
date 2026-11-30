@@ -18,7 +18,7 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 - Mock HTTP app: collection list (the hub's `{collections, total_records}` wrapper), create, get-by-name, entity filter and entity delete. The http column now declares entity filter, entity delete and collection writes; one strict xfail records that the real client answers the list wrapper as a one-item list (the fabric's `listing()` unwraps it). `NOT_MOCKED` shrinks by five.
 - Not a contract case: the mock's "only the base drops the name" rule is a mock `delete_collection` rule and `delete_collection` is not on the port; it stays pinned by `tests/fabric/entities/test_workspace_copy_on_write.py`.
 
-### Review round 3 fixes (+55 / -9 lines, 7 files)
+### Review round 3 fixes (+27 / -8 lines, 6 files)
 
 - Split scorer: only an empty list of documents is an explicit empty gold; a gold with no segments annotated scores 1.0 as before.
 - Vocabulary page: clearing the pack empties the counts with the cards.
