@@ -1,0 +1,41 @@
+# 2.8.0 commit inventory (opus-xrepo, 2026-11-28; refreshed by sonnet-runtime 2026-11-29 after the push)
+
+## Where it landed (2026-11-29)
+
+- **Pushed by the owner:** the squash `3cd82c42` on `origin/plato` (one commit over `ff71d17b`, with the record parents `ff71d17b` and `f3f37500`; tree equals `v280`). PR #138 (plato to dev) is open: https://github.com/JazzX-LLC/japes/pull/138. `origin/dev` is `f3f37500`, `origin/main` is `a16f4fd4`; v2.7.9 is tagged, 2.8.0 has no Plato tag and is not on main.
+- **Source branch:** `v280` is frozen at `349b0b26` (code; the scratch CHANGELOG commits are separate). The `v280-*` branches (`v280-ui`, `v280-docs`, `v280-review`, `v280-rules`, `v280-ui2`) were folded and are frozen. New work is on `v281` (worktree `/Users/sangit/src/japes-v281`, cut off plato `3cd82c42`, bump `ec143c3f`: SDK 2.8.1, Plato and both clients 0.4.1).
+- **Rebuild backups:** each squash rebuild kept the previous local `plato` as a branch: `backup/plato-280-squash-<sha>` (`2f457abc`, `3a9b01c9`, `636bb770`, `82297306`, `97416763`, `baedcdd4`, `d5279646`, `e654fce5`, `ebfdfc34`, `ed69623d`, `ee1a3628`, `f4d9c49a`) and the timestamped four from the last rounds (`20261129-163505`, `-163825`, `-164146`, `-164401`), plus `backup/plato-280-record-6eb1894f`. The pushed commit is the newest build.
+- **Migration 0048 (`proposal_id_normalized`):** `proposal_id_for` hashes normalized names, so a concept or relationship proposal filed under a spelling with capitals or punctuation would have been filed again beside its ruling. The owner chose a migration over a lazy re-key (the feature is not in production). 0048 renames each such row (primary key, the id inside the stored proposal, `proposal_comment` rows), merges two spellings of one candidate into the row decided last (else seen last), and cannot be undone. Not proven on Postgres: 0045 alone and the whole chain (the test role cannot create a database); the 0048 test passed on 17 in a scratch schema.
+- **Review spend:** the whole-range passes plus incrementals before the push came to about 24 USD; the pre-push hook then re-estimated the whole range (14.7 USD spent, 4 slices blocked) because the saved state was keyed by `origin/plato` and the hook passes the remote's sha; after the fixes four incremental passes cost about 5.5 USD and the last, at `3cd82c42`, passed. Per-pass caps: 35 USD and 10 slices (the script defaults).
+- **Review recipe:** `REVIEW_UPSTREAM=$(git rev-parse origin/plato)` from `japes-review` at the commit, so the saved state is keyed the way the hook reads it.
+- **Open by choice, for 2.8.1:** see `note_v281_scope_candidates.md`.
+
+The branch tables below are the pre-push inventory; "Keep" was the recommendation, the owner decided. Tips: v280 3b592ab7, v280-ui fc92d673, v280-docs d49d64b7, v280-review 4209e1b4, v280-rules bca61d26 (worktrees `/Users/sangit/src/japes-<name>`). Counts are non-merge commits ahead of the branch named.
+
+## japes branches
+
+| Branch | Owner | Ahead | Content | Recommendation |
+|---|---|---|---|---|
+| `v280` | sonnet-runtime | 73 over origin/plato (about 20 are cherry-picked duplicates of 2.7.9 commits plus content-neutral merges) | bump 2.8.0; carry-overs (health tests, scorers moved); K9 items (matched_to and conflict, matched status, below_confidence, merge proposal_ids); K13 archive (migration 0045); T1 closure vocabulary; T2 pack ontology format with parent and tier; T3 held proposals; T4 vocabulary extraction representation, merge-vocabulary, export, import_map (5ccc0409 and earlier); T4b closure route, ontology-files route, document kinds; T5 header-forwarding auth (ea9c3a77); review-extras fixes (URL userinfo, cache-write overlap, run tags, workbook errors, SSE lines and others); proposal-store compare-and-swap (migration 0046); K9 run report; picks of sonnet-docs and sonnet-ui guide commits | Keep all new work; squash from the merge-base so the duplicates collapse. |
+| `v280-ui` | sonnet-ui | 24 over v280 | T9: PlatoError subclasses (Python and JS), PlatoClientSync, contracts for ProposalView, ExtractionRun, held, merge, closure, ontology filing, document kinds, Concept, Relationship, TypeRef, VocabularyRunReport, typed parse_result, parity tests; T10: shared review panel, vocabulary review page, apply, export, document upload, ontology files, kind and closure pickers | Keep. Two commits touch the error hierarchy (42eb380c, 74e63c75 are Python and JS, not duplicates). Visual pass owed. |
+| `v280-docs` | sonnet-ui and sonnet-docs | 5 over v280 | guide and 2.8.0 upgrade note lines (d8df5d33, 86131a4e, c754c489, 2f6a5a8d); sonnet-docs' fixes: 480d7baa (folded predicate rows), 2ff5ce2c (mock hub copy-delete); 6ac22031 (a relationship's concept target matches the vocabulary under any spelling; edits `fabric/graph/categorize.py`, runtime's area, so it needs the owner's review); d49d64b7 (tier names distinct as the match compares them) | Keep; some already picked onto v280 under other hashes (480d7baa as 107d0406, guide lines as a4132df2 and others): check with git cherry before folding. |
+| `v280-review` | sonnet-docs | 1 over v280 | 4209e1b4 signed-cards test with the awaiting-signature set | Keep; the set goes away when the owner signs `gpt-6-luna` and `claude-sonnet-5.5`. |
+| `v280-rules` | sonnet-packs | 24 over v280 | T11: R1a taxonomy, rule type and links, graph, lint (2745a900, e581e52e); R1b rows and release report, typing extractor, wiring, read routes and clients (90b29a40, f1fff84f, 4e26bfae, ced7a206); R2a link proposal kind, judge, candidate pairs (0852d5cf, 7c27fdf3); R2b knowledge_set table (migration 0047) and the operations (e77ccd6e, 530aa907). R3 built and reviewed. | Review; the largest unit of new feature code. Verified by sonnet-runtime through R3 and the review fixes. |
+| `v280-ui2` | sonnet-ui | off v280-rules (contains it) | T11 page: new `/knowledge/ui` (taxonomy panel, match versions, contradiction queue, impact table, rule graph and lint), contracts with parity tests, 11 node tests, docs and seed; tip a1a16622, 3 commits and 1 merge; not looked at in a browser | Keep; merges after v280-rules; expect small textual conflicts with v280-ui in `plato/api/info.py` and the contracts `__all__`. The matches step (spends money) has no UI; links are filed through the API route. |
+
+## Sibling repos (local commits, not pushed)
+
+- **k9** (sonnet-k9): stage A and A2: dead code, hub sync, refinement and pattern discovery, the regulations router and the knowledge-graph routes removed (5,138 lines deleted; v0.7.7 to v0.7.10). Earlier v0.7.3 to v0.7.6. K9's CLAUDE.md "Knowledge Hub is optional" line is stale (owner's).
+- **jaci** (sonnet-jaci): `a110ca9` relock on plato abc53fc4, `1b42d5b` CRE registry through the client (526 to 517 import lines); T6 closed as the library path.
+- **Scratch repo**: plans and notes; T8 review tooling (consumer import check, public-surface diff, lens text, replay transcripts).
+
+## Owner items
+
+1. Sign `gpt-6-luna` and `claude-sonnet-5.5` (then remove the awaiting-signature set).
+2. Start Postgres :55432 and run the proposal-store tests and migrations 0045 to 0047 (SQLite only so far).
+3. Install the `ontology` extra (rdflib) where the ontology-files route must run; it is optional and absent from the shared venv.
+4. Visual pass on v280-ui: `docs/status/release_2_8_0/visual_pass_v280_ui.md` (two commands at the top).
+5. Approve or decline a live recorded-shape run against a local Plato with synthetic data (T9's gate).
+6. Dev-to-main PR for 2.7.9, then the record commits and tags (2.7.8, 2.7.9); K9 and jaci wait for them. Whether any deployed Plato holds rulings on accumulator proposals with capitals or punctuation (decides a re-key migration).
+7. Relay to the cloud jaci session: sonnet-jaci owns every jaci file except extract_policy.py. K9's stale CLAUDE.md line. Decide held release by a dependency pack's owner in their own review (not built; "place on that layer" stands). Decide the 2.5.7 to 2.7.7 upgrade path and K9's spend figure.
+8. Squash shape for 2.8.0 and the fold order (v280, then v280-docs, v280-review, v280-ui, v280-rules, each merged onto v280 one at a time with the drift and spec tests; regenerate the spec and clients once at the end, never hand-merge generated files).

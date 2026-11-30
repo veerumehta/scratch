@@ -17,7 +17,8 @@ Reference for the workstation setup and the path from a version branch to `main`
   `pg_ctl -D ~/.local/share/japes-pg/17 -o "-p 55432 -k /tmp" -l ~/.local/share/japes-pg/17.log start` (no launchd entry, it does not
   survive a reboot). The 16 data directory and a dump stay beside it for rollback (`scripts/local/pg_upgrade_local_17.sh`).
 - **Review worktree** `/Users/sangit/src/japes-review`: `git checkout --detach plato`, then
-  `REVIEW_UPSTREAM=origin/plato scripts/local/adversarial_review.sh japes` launched detached (a token-heavy run, about 3 to 4 USD a slice).
+  `REVIEW_UPSTREAM=$(git rev-parse origin/plato) scripts/local/adversarial_review.sh japes` launched detached (a token-heavy run, about 3 to 4 USD a slice; an incremental pass after a rebuild is about 1 to 2 USD).
+  The upstream is the remote's commit sha, not the label `origin/plato`: the pre-push hook passes the sha and the saved state (`scripts/local/.reviews/.state`) is keyed by it, so a run under the label is not the baseline the hook reads and the hook reviews the whole range again.
   Check that no review process is running and the main tree has no tracked changes first.
 
 ## From version branch to main
@@ -52,4 +53,4 @@ never pushed), masked loan-N only, and nobody opens the PDFs. Any run that sends
 approval in the builder session (a relayed approval does not count), a ceiling, and a ledger row (`acra-cost-ledger`). DocIntel is
 0.01 USD a page; a 325-page loan packet costs about 3.4 USD cold and about 0.3 USD with a warm page cache.
 
-**Standing authorization for adversarial reviews (user, 2026-11-12):** each adversarial review (`scripts/local/adversarial_review.sh`, either engine) may spend up to 25 USD without the figure being typed again. It covers reviews only. A live model run, a gateway smoke or any run on documents still needs the user's typed figure in the builder session, as above. The script stops launching further slices once the running cost reaches the cap and lists the slices it did not review; anything above 25 USD needs a new typed figure. The cap is one named constant in the script.
+**Standing authorization for adversarial reviews (user, 2026-11-12):** each adversarial review (`scripts/local/adversarial_review.sh`, either engine) may spend up to 35 USD over at most 10 slices (raised from 25 USD and 8, then to 35 USD, on 2026-11-29; the script defaults carry both) without the figure being typed again. It covers reviews only. A live model run, a gateway smoke or any run on documents still needs the user's typed figure in the builder session, as above. The script stops launching further slices once the running cost reaches the cap and lists the slices it did not review; anything above 35 USD needs a new typed figure. The cap is one named constant in the script.
