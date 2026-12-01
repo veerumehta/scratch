@@ -38,6 +38,11 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 - **B** `8f846d9d` (+687 / -2, 15 files): `GET .../validation` (`ValidationReport`: dangling, incomplete, orphan, each with its proposals), `validation_vocabulary_for` router argument, Plato wiring over the drafts closure, clients and contracts.
 - **C** `d9fd7741` (+1835 / -117, 28 files): `POST .../auto-process` (accept_at, reject_below, the bulk filters, dry_run; profile `review.auto_process` in `extraction/prose.yaml`, request overrides; 422 with no rule); origin on every decision (`decided_via`, `auto_rule`, `decisions`; `ProposalStore.record(origin=)`; a person's decision never overwritten by automation, race covered by the compare-and-swap); `decided_via` filter on list and bulk; audit as automation; `on_run_finish` for vocabulary runs; lifecycle `rejected -revise-> proposed`; clients, contracts, JS, spec and types. Carries the B review fixes (validation module moved to `fabric/graph`, shared-predicate rows kept, open folds proposed rows only, rule proposals not counted, dependency cycle a 409).
 
+### Final round: revise from rejected held by a state-machine test, generated JS types (+17 / -9 lines, 2 files)
+
+- A person's `revise` from `rejected` to `proposed` (shipped in C) now has a state-machine test: allowed for a reviewer, refused for a system actor (`tests/test_vocabulary_proposals.py`, 1 test, fails on the old lifecycle). The route and the race against automatic review were already tested.
+- `js/plato-client/src/generated/plato.ts` regenerated with the real generator: the OpenAPI spec was identical to the hand patch; the types differ by the generator's own shape (`counts`, `issues`, `skipped` and `proposal_ids` of the validation report optional because they default; the `decided_via` union parenthesized). `tsc` and the drift tests pass.
+
 ### 2.8.0 leftovers (+191 / -30 lines, 19 files)
 
 - Split scorer: an explicit empty gold fails a run that produced spans (score 0, extras counted); no gold at all still scores 1.0.
