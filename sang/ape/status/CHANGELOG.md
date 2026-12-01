@@ -43,7 +43,7 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 - A person's `revise` from `rejected` to `proposed` (shipped in C) now has a state-machine test: allowed for a reviewer, refused for a system actor (`tests/test_vocabulary_proposals.py`, 1 test, fails on the old lifecycle). The route and the race against automatic review were already tested.
 - `js/plato-client/src/generated/plato.ts` regenerated with the real generator: the OpenAPI spec was identical to the hand patch; the types differ by the generator's own shape (`counts`, `issues`, `skipped` and `proposal_ids` of the validation report optional because they default; the `decided_via` union parenthesized). `tsc` and the drift tests pass.
 
-### Document Intelligence high-resolution OCR add-on (+141 / -9 lines, 8 files; 4 tests)
+### Document Intelligence high-resolution OCR add-on (+126 / -7 lines, 7 files; 4 tests)
 
 - `AzureDocIntelligenceProvider(ocr_high_resolution=True)` or `AZURE_DOCUMENT_INTELLIGENCE_OCR_HIGH_RESOLUTION` sends the `ocrHighResolution` feature (named constant) with each analysis; off by default, so the request is unchanged. Its pages are tallied and priced as `<model>+ocrHighResolution` (`billing_model`): the model's rate plus the new `document_addons` row in `model_data.json` ($6 per 1,000 pages; `page_price` adds it, an add-on with no row leaves the price unknown). The page cache is not keyed on the add-on (documented in `DEPLOYMENT_ENV.md`). The vocabulary run report (`vocabulary_report`, `by_category`, `by_kind`) was already copied, exposed and typed in 2.8.0 and tested; nothing to add.
 
