@@ -42,3 +42,10 @@ tests/contracts/test_kh_contract.py :: contract-tests-outside-area-folder
 
 # 409 from the demos router now also means "try again"; the replay's "nothing recorded" 409 keeps its own detail text, and the upgrade guide tells clients to read it. Blast radius: the demo routes only.
 plato/api/demos.py :: demo-409-two-meanings
+
+## 2.8.1
+
+- `jazzx_sdk/fabric/canonical/store/_base.py :: filtered-order-not-hub-order` -- the filtered list sorts by entity name in Python and the unfiltered read asks the hub for `orderby="name"`; both are name order, and a tie between equal names has no defined order on either path (the same as before the filter). The rows are the same set; a caller that needs a stable order among equal names sorts on its own key.
+- `jazzx_sdk/client_layer.py :: wrapped-none-provider` -- the line is unchanged from 2.8.0 and a `None` provider is what the scope-claims wrapper is built to take; no caller passes a wrapper that answers `None` in a way that differs from no provider.
+- `plato/api/authoring.py :: profile-read-in-plato` -- the draft's prose settings are read where the vocabulary settings for the same draft already are (`_validation_vocabulary_for` beside it); moving both into `server/authoring/context.py` is a refactor of an existing pair, not of this change.
+- `plato/api/authoring.py :: cycle-status-differs-from-closure-routes` -- the validation report is a review-time read where a cycle makes the report unanswerable for the proposals' current state (a conflict with the queue's state, 409); the closure and export routes refuse an ontology that is malformed (422). Different causes, so different statuses, and the guide names both.
