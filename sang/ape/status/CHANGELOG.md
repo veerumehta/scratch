@@ -49,6 +49,10 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 - A base URL that already ends with the prefix is stripped of it in both constructors (each route used to answer 404 with the prefix sent twice).
 - `cli.py` calls `from_env` instead of repeating the lookup; its flags show the variable they default to. `DEFAULT_URL` moved from `cli.py` to `_environment.py`. Method-parity test lists `from_env` as a constructor with a JS twin. Spec and types regenerate with no drift; `UPGRADING_2_8_1` has the additive entry.
 
+### Review fixes for the environment-built clients (+51 / -6 lines, 4 files)
+
+- The caller's headers win whatever their case (`X-User-Id` against the environment's `x-user-id`; both were sent before, so the environment's person could be the one read), in Python and JS. An empty `prefix` argument is a Plato at the root, not an unset prefix. The CLI test now runs the command against a recording transport and checks the URL and headers sent. Closed in `accepted.md`: the test folder and a gateway path equal to the prefix.
+
 ### Final review round: audit of the revise step, one predicate for a system admission (+31 / -10 lines, 5 files)
 
 - An automatic re-decision now audits its `revise` step as well as the new decision, both tagged `via=automation` (`rule_on_proposal` hands the audit callback the ruling's origin as `via=`; the tag no longer depends on the resulting row being decided). The host hook `VocabularyContext.audit(row, trigger, note, before=, via=)` gains `via` (new in 2.8.1, no host sets it). 1 test, fails on the old code.
