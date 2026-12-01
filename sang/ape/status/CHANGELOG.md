@@ -43,6 +43,12 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 - A person's `revise` from `rejected` to `proposed` (shipped in C) now has a state-machine test: allowed for a reviewer, refused for a system actor (`tests/test_vocabulary_proposals.py`, 1 test, fails on the old lifecycle). The route and the race against automatic review were already tested.
 - `js/plato-client/src/generated/plato.ts` regenerated with the real generator: the OpenAPI spec was identical to the hand patch; the types differ by the generator's own shape (`counts`, `issues`, `skipped` and `proposal_ids` of the validation report optional because they default; the `decided_via` union parenthesized). `tsc` and the drift tests pass.
 
+### Final review round: audit of the revise step, one predicate for a system admission (+31 / -10 lines, 5 files)
+
+- An automatic re-decision now audits its `revise` step as well as the new decision, both tagged `via=automation` (`rule_on_proposal` hands the audit callback the ruling's origin as `via=`; the tag no longer depends on the resulting row being decided). The host hook `VocabularyContext.audit(row, trigger, note, before=, via=)` gains `via` (new in 2.8.1, no host sets it). 1 test, fails on the old code.
+- `admitted_by_system` is the one place that says which admitting actor classes are the system's (it was written out twice in `proposal_store.py`).
+- Closed in `accepted.md`: `filtered-order-not-hub-order`, `wrapped-none-provider`, `profile-read-in-plato`, `cycle-status-differs-from-closure-routes`. Review cost 5.22 USD of 35.
+
 ### 2.8.0 leftovers (+191 / -30 lines, 19 files)
 
 - Split scorer: an explicit empty gold fails a run that produced spans (score 0, extras counted); no gold at all still scores 1.0.
