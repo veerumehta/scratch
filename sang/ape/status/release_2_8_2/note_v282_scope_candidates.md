@@ -26,10 +26,10 @@ Everything not taken into v281 (2026-12-01, after the owner's "add what we can t
 
 ## Document processing (from the page-merge study)
 
-- A page-merge utility: side by side on 17 x 11 in sheets with `pypdf`, rotation applied, pair only pages of similar size. Stacked, 3-up and 4-up lose small print. Off by default.
-- An LLM PDF-to-markdown provider reading the original PDFs inline, falling back to DocIntel for a refused or failed page, each call counted in the run's cost meter. Measured: 0.56 USD for 549 pages against 5.49 USD for DocIntel 1-up; one run each, DocIntel 1-up is not ground truth.
-- Fallback chain per page (LLM, then DocIntel). A model content filter refused 6 to 8 pages of 549.
-- Owner: `sonnet-docs` (suspended; restart when taken).
+Plan: `plans/documents/plan_llm_pdf_reading_and_page_merge.md`. Owner decisions (2026-12-01): LLM engine on `PageReader` named `vision:pdf` with no provider adapter, one vision budget per mode, number-agreement check off by default with a configured subset policy, page merge not built in 2.8.2. Open: typed spend caps (D7) and which model cards get `supports_pdf` (D8).
+
+- `llm/content.py` needs a PDF part and a model-card flag for PDF input (`sonnet-runtime`); the reader, agreement check and fallback are `sonnet-docs`.
+- Owner: `sonnet-docs`.
 
 ## Knowledge Hub port groundwork, blocked on the hub
 
