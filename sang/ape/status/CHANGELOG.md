@@ -15597,3 +15597,9 @@ The review of `f1b7c043..d86a8000` returned BLOCK on three slices. Fixed here (t
 - `extra.wiring` (`wiring_report`): the `PLATO_WIRING` factory name, set or default, and whether it resolved (a boot note says when not); a Wiring card on the page.
 - The "No LLM provider key" note names `AI_GATEWAY_BASE_HOST` and `AI_GATEWAY_API_KEY` as the other way to satisfy it.
 - The Models header pills are counted from the table's own grouping (by model name), not the card's provider key, which counted embedding models under openai.
+
+### Review fixes: strictness precedence and the info-only replica (+109 / -14 lines, 9 files; 6 tests)
+
+- `strictness_override()`: `strict` from `JAPES_STRICTNESS` or the stored setting wins, so a stored `relaxed` cannot cancel the deployment's strict (the write is a 422 while the variable says strict). `strictness_source()` reports `tier default` on production and `environment` when the variable's strict is in force.
+- The `/info`-only app reads the stored strictness and tenants before mounting `{prefix}/config` (as `build()` does), keeps reading them through a lifespan, and mounts nothing when they cannot be read, so an anonymous write cannot relax a strict tier from that replica.
+- `JAPESSettings.environment` treats a blank value as unset. Four tests that assumed a strict staging moved to production spellings. README links the 2.8.1 upgrade guide; UPGRADING gains the audit hook's `via=` signature and the precedence rule.
