@@ -15591,3 +15591,9 @@ The review of `f1b7c043..d86a8000` returned BLOCK on three slices. Fixed here (t
 - `CREDENTIAL_ENV_VARS` adds `DB_ASYNC_CONNECTION_STR`, `STORAGE__CONNECTION_STRING`, `JAPES_KNOWLEDGE_HUB_TOKEN`, `JAPES_KH_API_KEY`, `KNOWLEDGE_HUB_TOKEN`, `AZURE_OPENAI_API_KEY` (presence only).
 - The `/info`-only app mounts `{prefix}/config` over its own database (auth from the environment) unless the tier name is unreadable or the auth mode does not build, so tenants and strictness can be set from the page; the CLI works either way.
 - Tests: `tests/plato/test_info_only_report.py`; staging-as-strict cases in `test_plato_info_api.py` and `test_plato_wiring_default.py` updated. DEPLOYMENT_ENV gains the recovery paragraph; UPGRADING_2_8_1 a section.
+
+### Info page: wiring card, gateway key in the LLM note, models header by the table's grouping (+54 / -4 lines, 5 files; 3 tests)
+
+- `extra.wiring` (`wiring_report`): the `PLATO_WIRING` factory name, set or default, and whether it resolved (a boot note says when not); a Wiring card on the page.
+- The "No LLM provider key" note names `AI_GATEWAY_BASE_HOST` and `AI_GATEWAY_API_KEY` as the other way to satisfy it.
+- The Models header pills are counted from the table's own grouping (by model name), not the card's provider key, which counted embedding models under openai.
