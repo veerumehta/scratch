@@ -42,3 +42,14 @@ Plan: `plans/documents/plan_llm_pdf_reading_and_page_merge.md`. Owner decisions 
 - ruff errors in `common/tests` (`test_decorators`, `test_keto_org_roles`), outside the japes range.
 - A transient failure seen once in `tests/test_subject_outcomes.py`, not reproduced.
 - What flipped `core.bare` to true in the main checkout at 09:50 is unknown.
+
+## From the sibling review (2026-12-03, after the owner's fetch)
+
+- Knowledge Hub indexes: the hub's runtime JSON index for `LoanProject.external_loan_id` was partial on a lowercased `entity_type` and used `#>>`, while rows store `LoanProject` and the filter sends `jsonb_extract_path_text`, so it covered no rows (hub migration 0062, a "temp solution"). Check that our server-side filtering by index (2.8.1) does not rely on the same mismatch; add it to the index groundwork above.
+- Knowledge Hub sort: a fix for numeric order-by with nulls last landed in the hub's entity filter; check our `filter_entities` ordering and the mock against it.
+- Scoped SQL: juno now parses a shared workspace's query with the Postgres grammar and allows only listed functions. Candidate for any SDK tool that runs a caller's SQL (generated rules, authoring).
+- Unscored judge results: eval-service keeps a not-scored result out of `answer_quality` and the optimization metric. Check our judge aggregation for the same.
+- macer `jtbd_lint` POL001 (JTBD text against confirmed guide facts, quote must be in the passage, answers cached by content): an idea for the policy-to-JTBD validation report.
+- macer data push/pull in batches of 16 files, resumable after a failed push: an idea for bulk KH writes.
+- macer evidence check prompt rules (no stricter form than the ask names; a third party's confirmation counts; an entity's governing document shows authority): input for the Acra condition work.
+- Consumers moving onto the SDK: macer pinned 2.8.1; eval-service branch `bsd-6453-sdk-kh` (SDK client layer and KH); juno behind SDK flags (KernelClient, durable turns). Watch for gaps they report.
