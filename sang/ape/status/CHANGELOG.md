@@ -4,6 +4,14 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Model rows added and retired rows noted (+112 / -5 lines, 3 files; 6 tests)
+
+- Added, priced only (the pages give no capabilities, so no card is invented): `claude-mythos-5.2` ($8 / $40, cache write $10 for 5 minutes and $16 for 1 hour, cache read $0.20; 1M context and 128K output are on the models overview but not carded) and `gemini-robotics-er-2-preview` ($1 / $5 / $0.10 through 2026-12-31 as a `promotional` block, then $2 / $10 / $0.20).
+- Not added: `gemini-omni-1.1-flash` and `gemini-omni-1.2-flash`. Their output rate depends on the modality (text $9.00, video $17.50 and $12.00), which one `output` rate cannot hold, and the page routes 1.1 to 1.2 from 2026-12-03.
+- Kept, with a retirement note from the deprecations page (read 2026-12-03): `claude-opus-4` (retired 2026-04-14), `claude-opus-4.1` (2026-06-05), `claude-sonnet-4` (2026-04-14), `claude-sonnet-4.5` (2026-09-30). All are already `deprecated`; the pricing page still lists their rates and they match. They stay because tests price calls with them (`claude-sonnet-4.5` in about a dozen, `claude-opus-4.1` in the card tests) and old calls still cost at these rates.
+- `gemini-3.5-flash` is `deprecated` with `replaced_by` `gemini-3.6-flash`: the deprecations page says it is no longer in Google AI Studio and its endpoint routes requests to 3.6 (not shutting down), and the pricing page no longer lists it. The lifecycle test moved it from the live list to the deprecated one.
+- Left, no change needed: of the other Gemini rows with no pricing section, 2.5 pro and flash, 2.0 flash and flash-lite and 3 pro are already `deprecated` as the deprecations page says; `gemini-3-flash` is on neither page and already says the page lists only the preview row; `gemini-embedding-001` still reads $0.15 and its sign-off dates were left as they are.
+
 ### OpenAI provider learns a refused sampling param (+205 / -3 lines, 2 files; 8 tests)
 
 - A model with no card (gpt-5.5) answered 400 to `temperature`. `OpenAIProvider._create_dropping_rejected` drops the sampling param (`temperature`, `top_p`, `presence_penalty`, `frequency_penalty`, `logprobs`, `top_logprobs`, `logit_bias`) a 400 names, repeats the call, and remembers the model in `_LEARNED_REJECTIONS`, so later calls leave it out up front. Any other error, and a 500 naming the param, is raised as before. `run` and `run_stream` use it; in `run_stream` it sits inside the flex-fallback `try`, so a capacity error still falls back.
