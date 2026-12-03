@@ -4,6 +4,12 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### OpenAI provider learns a refused sampling param (+205 / -3 lines, 2 files; 8 tests)
+
+- A model with no card (gpt-5.5) answered 400 to `temperature`. `OpenAIProvider._create_dropping_rejected` drops the sampling param (`temperature`, `top_p`, `presence_penalty`, `frequency_penalty`, `logprobs`, `top_logprobs`, `logit_bias`) a 400 names, repeats the call, and remembers the model in `_LEARNED_REJECTIONS`, so later calls leave it out up front. Any other error, and a 500 naming the param, is raised as before. `run` and `run_stream` use it; in `run_stream` it sits inside the flex-fallback `try`, so a capacity error still falls back.
+- The refusal is logged once per model and param, when it is learned (it names the card edit that would drop it up front).
+- Picked from the cloud branch with the test moved to `tests/llm/` and the author line added. The learned set is per process and never expires; a card with the right unsupported params is still the better fix and needs its limits sourced by a person.
+
 ### Agent-tier Gemini structured output (+135 / -2 lines, 2 files; 5 tests, 4 fail on the old code)
 
 - `agents/adapters/gemini_provider.py`: with an `output_schema` and no tools the request sets `response_mime_type` (`JSON_MIME_TYPE`) and `response_schema`, as the LLM-tier provider already did, so Google answers in JSON instead of prose (a live page read raised `JSONDecodeError`, image and `PdfPart` alike). A call with tools keeps the text path, since tools and a response schema are not combined.
