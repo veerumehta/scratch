@@ -4,6 +4,13 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Tests use current models (+257 / -243 lines, 62 files; 236 replacements)
+
+- Test model names on a retired or deprecated card moved to a current one of the same provider and shape: `claude-sonnet-4.5` and `claude-sonnet-4` to `claude-sonnet-4.6` (same default thinking shape), `claude-opus-4.8` to `claude-opus-4.7` (adaptive, no temperature), `gpt-4o` to `gpt-4.1` and `gpt-4o-mini` to `gpt-4.1-mini` (non-reasoning, temperature kept), `gemini-2.5-flash` to `gemini-3.5-flash-lite`, `gemini-2.5-pro` to `gemini-3.1-pro-preview`, `gemini-2.0-flash` to `gemini-3.1-flash-lite`, `gemini-3-pro` to `gemini-3.1-pro-preview`, `gemini-4-argon` to `gemini-4-carbon`, bare `o3-mini` to `o3`.
+- The streamed Claude max-tokens test, which pinned the old card's 64000, now compares with the carded output limit (and checks it is over the non-streaming cap). Other price literals held, since the replacements carry the same rates.
+- Retired names stay, each with a one-clause comment, only where the test is about them: the lifecycle, vendor-page and price-row tests (deprecation, routing, retirement notes), the name-normalization table, `test_deprecated_models` and the deprecation-successor test, the deprecated-exclusion test in the console API, the promotional and recorded-call cost tests on `gemini-4-argon` (an old call keeps its promotion), and `o4-mini` in the migrated flex names.
+- Not touched: the bare `o1` in the fabric tests is an ontology id, not a model; source files that name old models (`agents/base.py` docstring, `modes/evolve/evaluator.py`, the kernel client) are not tests.
+
 ### Clients and gate test for the upload routes (+330 / -4 lines, 8 files; 1 JS test)
 
 The full suite on v282 found four failures, three of them the upload-types work (`0021004b`) not reaching its neighbors:
