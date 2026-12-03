@@ -4,6 +4,13 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Agent-tier Gemini structured output (+135 / -2 lines, 2 files; 5 tests, 4 fail on the old code)
+
+- `agents/adapters/gemini_provider.py`: with an `output_schema` and no tools the request sets `response_mime_type` (`JSON_MIME_TYPE`) and `response_schema`, as the LLM-tier provider already did, so Google answers in JSON instead of prose (a live page read raised `JSONDecodeError`, image and `PdfPart` alike). A call with tools keeps the text path, since tools and a response schema are not combined.
+- An empty answer or text that is not JSON raises `StructuredOutputError` (provider, schema, raw text) in place of a bare `JSONDecodeError`.
+- Fake-client tests in the production shape (`aio.models.generate_content` returning candidates with parts): the config carries the schema and JSON type, a `PdfPart` and the schema go in one request, empty and prose answers, and no schema asks for no JSON type.
+- Noted, unchanged: the shared parse lowercases any string value made only of letters, `_` and `-` (enum normalization), so a one-word free-text value such as a title comes back lowercased.
+
 ### PDF input on two OpenAI cards (+22 / -6 lines, 2 files; 2 tests)
 
 - `gpt-5.4-mini` and `gpt-6-luna` set the `pdf` capability (`supports_pdf`), with a card note saying it rests on direct live calls with synthetic documents in 2026-12 (70 and 140 pages read back exactly) and that OpenAI's model pages list no file input. `gpt-6-luna`'s `documents` flag was already true and is unchanged; `gpt-5.4-mini`'s stays false. Every other card stays unset.
