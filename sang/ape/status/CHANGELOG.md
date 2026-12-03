@@ -4,6 +4,15 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Clients and gate test for the upload routes (+330 / -4 lines, 8 files; 1 JS test)
+
+The full suite on v282 found four failures, three of them the upload-types work (`0021004b`) not reaching its neighbors:
+
+- The Python client gains `upload_kinds`, `preview_draft_adoption_upload` and `adopt_into_draft_upload`; the JS client gains `uploadKinds`, `previewDraftAdoptionUpload` and `adoptIntoDraftUpload` (same names, as the method parity test requires). The guide goes as a file; the mapping as JSON text and the edition as text, each only when given.
+- `js/plato-client`'s served spec and generated types are regenerated (`npm run gen`); typecheck and its 444 tests pass.
+- The strict-posture gate test posts a file to the two new write routes, so it checks the gate and not the 422 of an empty body.
+- The fourth, `test_the_sweep_actually_reaches_common`, fails only in this worktree: its `common` submodule is not checked out here (it passes on the plato checkout).
+
 ### Flowable and kernel client additions from the cloud branch (+941 / -28 lines, 15 files; 8 new test files, 253 tests in `tests/processes` pass)
 
 Ten additive commits of the cloud branch, picked clean (no conflicts) and squashed into two; every call is opt-in and nothing changes for a host that does not use it. Nothing was run against a real Flowable engine.
