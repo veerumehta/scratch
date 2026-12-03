@@ -4,6 +4,13 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Gateway host out of the guide, `.env.qa` added (+60 / -3 lines, 5 files)
+
+- `docs/AI_GATEWAY.md`'s "Running locally" no longer names a host: the gateway host is `AI_GATEWAY_BASE_HOST` in the environment's env file (`.env.qa`, `.env.dev-daily`).
+- New tracked `.env.qa`, laid out like `.env.dev-daily` (no quotes, comments on the line above): the gateway block only, `AI_GATEWAY_BASE_HOST` set to the R&D host that the QA pathway uses (no `/v1`), `AI_GATEWAY_API_KEY`, `FLIPT_URL` and `FLIPT_API_KEY` empty with comments that they come from the gateway admins or the secrets manager and are never committed, and `PLATO_AI_GATEWAY_FLAG`. Its header says only these variables are recorded so far and nothing else about qa is implied.
+- `.env.dev-daily` gains the same block with `AI_GATEWAY_BASE_HOST` empty ("set to this environment's gateway host; not recorded here").
+- Checked: only `tests/test_dev_daily_env_template.py` reads an env template and it reads `.env.dev-daily` only (it passes, with the empty assignments); `.env.qa` is not ignored (`.gitignore` ignores `.env` alone). The plato guide's template table and `docs/DEPLOYMENT_ENV.md` list `.env.qa`.
+
 ### Tests use current models (+257 / -243 lines, 62 files; 236 replacements)
 
 - Test model names on a retired or deprecated card moved to a current one of the same provider and shape: `claude-sonnet-4.5` and `claude-sonnet-4` to `claude-sonnet-4.6` (same default thinking shape), `claude-opus-4.8` to `claude-opus-4.7` (adaptive, no temperature), `gpt-4o` to `gpt-4.1` and `gpt-4o-mini` to `gpt-4.1-mini` (non-reasoning, temperature kept), `gemini-2.5-flash` to `gemini-3.5-flash-lite`, `gemini-2.5-pro` to `gemini-3.1-pro-preview`, `gemini-2.0-flash` to `gemini-3.1-flash-lite`, `gemini-3-pro` to `gemini-3.1-pro-preview`, `gemini-4-argon` to `gemini-4-carbon`, bare `o3-mini` to `o3`.
