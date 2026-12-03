@@ -4,6 +4,14 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Model cards read against the vendor pages (+102 / -37 lines, 8 files; 7 tests)
+
+- `gpt-5.6-sol` is priced at the OpenAI page's Standard rates read 2026-12-03: 5.0 input, 30.0 output, 0.5 cached, 6.25 cache write (were 4.0 / 20.0 / 0.4 / 5.0). The page no longer lists long-context rates for it, so the long-context block keeps the 2x input and 1.5x output rule on the new rates (10.0 / 45.0 / 1.0 / 12.5) and the row's note says it is derived, not read.
+- `gemini-4-argon` is `deprecated` with `replaced_by` `gemini-4-carbon` (same 4.0 / 20.0 / 0.2); the page routes its requests to Carbon from 2026-12-15.
+- `gemini-3.6-flash` and `gemini-3.8-flash` already carry the dated price (0.75 / 3.75 / 0.075 through 2026-12-31, then 1.5 / 7.5 / 0.15) in the `promotional` block; the page matches, so only the retrieved timestamps moved. New tests pin both sides of 2027-01-01.
+- `sources.gemini.url` is the page the old address redirects to (`aistudio.google.com/docs/pricing`); `scripts/update_model_pricing.py` reads the URL from the file and needed no change.
+- Tests that pinned the old Sol rates carry the page rates.
+
 ### PR 141 review fixes (+259 / -52 lines, 10 files; 3 commits)
 
 - **A merge keeps how the row was decided (+25 / -3 lines, 2 files; 2 tests).** `proposal_store._decided`: an origin-less record of a decided row to `merged` (every merge route) carries `decided_via` and `auto_rule` forward and the history entry keeps the origin, where it filed the merge as a person's decision and dropped the rule (`?decided_via=automation` stopped listing the row). A person's accepted row stays a person's. No new actor class.
