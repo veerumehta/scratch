@@ -4,6 +4,14 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Flowable and kernel client additions from the cloud branch (+941 / -28 lines, 15 files; 8 new test files, 253 tests in `tests/processes` pass)
+
+Ten additive commits of the cloud branch, picked clean (no conflicts) and squashed into two; every call is opt-in and nothing changes for a host that does not use it. Nothing was run against a real Flowable engine.
+
+- `FlowableLauncher` takes `pooled=True` or a lent `client=` (with `aclose` and `async with`); `with_headers(...)` returns a view that puts a caller's identity headers on every request; `start` and `start_and_wait` take `metadata` and `process_version`, and `StartResult` and `StartAndWaitResult` carry the engine's `answer`; `definition_by_id` reads a deployed version by its full id; `steps_v3` reads the wrapper API's steps with children nested (depth capped at `STEP_TREE_MAX_DEPTH`, in the new `processes/flowable_reads.py`); `form_data`, `tasks` and `decision_document` (the DMN API under the same base URL). A 404 is `found` false, as the launcher's other reads. `docs/PROCESSES.md` has a section for a host that runs many callers.
+- `KernelClient.generated_client` is a public accessor for the generated client; its test uses a stand-in `kernel_client` module.
+- Reading note: the new reads compare to the status codes 404 and 200 as literals, as the launcher's existing reads do.
+
 ### Model rows added and retired rows noted (+112 / -5 lines, 3 files; 6 tests)
 
 - Added, priced only (the pages give no capabilities, so no card is invented): `claude-mythos-5.2` ($8 / $40, cache write $10 for 5 minutes and $16 for 1 hour, cache read $0.20; 1M context and 128K output are on the models overview but not carded) and `gemini-robotics-er-2-preview` ($1 / $5 / $0.10 through 2026-12-31 as a `promotional` block, then $2 / $10 / $0.20).
