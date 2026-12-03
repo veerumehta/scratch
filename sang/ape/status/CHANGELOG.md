@@ -4,6 +4,11 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### PDF input on two OpenAI cards (+22 / -6 lines, 2 files; 2 tests)
+
+- `gpt-5.4-mini` and `gpt-6-luna` set the `pdf` capability (`supports_pdf`), with a card note saying it rests on direct live calls with synthetic documents in 2026-12 (70 and 140 pages read back exactly) and that OpenAI's model pages list no file input. `gpt-6-luna`'s `documents` flag was already true and is unchanged; `gpt-5.4-mini`'s stays false. Every other card stays unset.
+- The shipped-card test now pins the exact set of cards that set the flag, and a gate test runs the real cards: `gpt-5.4-mini` passes, `gpt-5.4-nano` is refused.
+
 ### Model cards read against the vendor pages (+102 / -37 lines, 8 files; 7 tests)
 
 - `gpt-5.6-sol` is priced at the OpenAI page's Standard rates read 2026-12-03: 5.0 input, 30.0 output, 0.5 cached, 6.25 cache write (were 4.0 / 20.0 / 0.4 / 5.0). The page no longer lists long-context rates for it, so the long-context block keeps the 2x input and 1.5x output rule on the new rates (10.0 / 45.0 / 1.0 / 12.5) and the row's note says it is derived, not read.
