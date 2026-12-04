@@ -4,6 +4,14 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Sixth review of the squash fixes: five defects and notes, fixed on v282
+
+- **A refused sampling param is learned only when the model does not take it (high).** `rejected_sampling_param` now requires the 400's `code` (the SDK attribute or the body's) to be `unsupported_value` or `unsupported_parameter`, the codes OpenAI returns for a model that does not take a param; a value outside the range (`decimal_above_max_value` for `temperature=2.5`) surfaces to the caller and learns nothing, where it had been dropped, retried and remembered for every caller of that model. There was no earlier predicate to reuse (the LLM tier had no such retry before this release). A gateway error with no code is now raised, not retried. Tests: out of range raises and learns nothing, a body-only code counts, the earlier refusal tests carry the code; the first two fail against the old check.
+- **`StructuredOutputError` is a `ValueError`** (and so `IncompleteOutputError`), as the `JSONDecodeError` it replaces was; the only catch site in the SDK is the prose extractor's. One test, one guide line.
+- **`supports_pdf` sign-off.** `gpt-6-luna` is the OpenAI default model, and `test_every_provider_default_has_a_signed_card` requires a default's card to be signed, so its 2026-11-29 sign-off is not cleared (clearing it fails that test, which is not loosened); the `ModelCard` comment and `UPGRADING_2_8_2` say `pdf` on `gpt-5.4-mini` and `gpt-6-luna` comes from the 2026-12 live checks and has not been signed off. For the owner.
+- **Guide lines:** the flex standard-tier fallback sends the whole conversation (full-history price); run-end rulings are the first audit rows written on Plato; the adopt-guide upload docstrings (Python, JS) say document types, images not read.
+- **Tests:** the adoption-upload client test moved to `tests/jazzx_plato_client/`; the run-finish audit test also rejects a proposal (`reject_below`, with a lower `min_confidence` so it is filed); the two comments claiming a live check on `claude-opus-4.7` say what is true; `claude-opus-4.8` (deprecated) is back out of the long-context sweep and named in its comment.
+
 ### Fifth review of the squash fixes: two low defects and notes, fixed on v282
 
 - **PDF size wording.** The cap is on the encoded size, so the constant is `MAX_PDF_ENCODED_BYTES` (32 MiB, a file of at most 24 MiB) and `UPGRADING_2_8_2` says a file of at most 24 MiB; no other guide or quickstart line states the limit.
