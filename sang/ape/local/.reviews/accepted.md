@@ -56,3 +56,4 @@ plato/api/demos.py :: demo-409-two-meanings
 ## 2.8.2
 
 - `plato/static/packs.html :: upload-types-helper-copied` -- `packs.html` is a self-contained page that does not inline `shared.js`, so it carries its own copy of the upload-types helper; `tests/plato/static/test_upload_accept.py` pins both copies to the same behavior. Blast radius: page code only.
+- `jazzx_sdk/tools/documents/pages/engine.py :: fallback-skip-not-resolved` -- `engine.fallback` shipped in 2.8.0 and reads failed pages with the engine named as written; resolving DocIntel's configured model there would silently drop a fallback pack authors set (the 2.8.2 change keeps it as released and resolves only the new agreement checker). Blast radius: an extra DocIntel read of pages that already failed, and only a pack that names the same model twice.
