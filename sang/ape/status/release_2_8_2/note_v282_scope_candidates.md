@@ -53,3 +53,10 @@ Plan: `plans/documents/plan_llm_pdf_reading_and_page_merge.md`. Owner decisions 
 - macer data push/pull in batches of 16 files, resumable after a failed push: an idea for bulk KH writes.
 - macer evidence check prompt rules (no stricter form than the ask names; a third party's confirmation counts; an entity's governing document shows authority): input for the Acra condition work.
 - Consumers moving onto the SDK: macer pinned 2.8.1; eval-service branch `bsd-6453-sdk-kh` (SDK client layer and KH); juno behind SDK flags (KernelClient, durable turns). Watch for gaps they report.
+
+## From the 2.8.2 build (runtime)
+
+- The japes-plato gateway key must be created by the gateway admins and added to the `ai_gateway_api_keys` workspace variable in `terraform-azure-jaxi`. Plato still shares the reasoner key; the gateway identity is the virtual key per instance, service and environment.
+- `StrictKnowledgeHubClient` (the plain HTTP client's strict view) is not a `KnowledgeHubLike` at runtime.
+- The shared structured-output parser lowercases any one-word, letters-only string value (enum normalization), so a one-word free-text value such as a title comes back lowercased. Unconfirmed as a problem for a real consumer.
+- `gemini-omni-1.1-flash` and `gemini-omni-1.2-flash` rows are not added: their output rate depends on the modality (text and video differ), which one `output` rate cannot hold.
