@@ -4,6 +4,11 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Review round 1: a case-document upload kind (+16 / -8 lines, 5 files; 2 tests adjusted)
+
+- The Runs case-run start box offered the `document` kind, which leaves images out ("a run has no OCR provider" holds for extraction runs, not case runs). New kind `case_document` in `upload_kinds` (every type the document agent reads, images included), served at `info/upload-kinds` and used by that box. `POST /documents` still keeps any type; the kind is what pages offer.
+- Every other upload box was checked: the pack author documents, the vocabulary and ontology documents and the ontology page's documents post to the extraction routes (`document`), adopt guide to the adoption upload routes (`document`, converted to text), the guideline box to guidelines, the archive box to packs. Runs was the only mix-up.
+
 ### Gateway host out of the guide, `.env.qa` added (+60 / -3 lines, 5 files)
 
 - `docs/AI_GATEWAY.md`'s "Running locally" no longer names a host: the gateway host is `AI_GATEWAY_BASE_HOST` in the environment's env file (`.env.qa`, `.env.dev-daily`).
@@ -86,6 +91,7 @@ Ten additive commits of the cloud branch, picked clean (no conflicts) and squash
 - **`vision:pdf` engine.** `VisionReader(input="pdf")` sends each page as its own one-page PDF (`PdfPart`), with the image mode's prompt, schema, per-page failure handling and budget charge; the card must set `supports_pdf` (else the whole read raises `UnsupportedPdfError` and a configured fallback reads every page). `parse_engine` accepts `vision:pdf`; `Engine.name` and the page records say `vision:pdf`, and the cache key carries the mode. The per-page fallback is the existing `read_with_fallback`.
 - **One vision budget per mode.** The agent holds a `VisionBudget` for each of `vision` and `vision:pdf` under the same `vision_budget_usd`; `DocumentResult.vision_pdf_budget` carries the second, `meter_engines` gives each engine row its own spend, and the run health check reports either budget spent.
 - **Number agreement (off unless `engine.agreement` is set).** `pages/agreement.py`: `numbers_in`, `compare_numbers` -> `PageAgreement` (only in a or b, changed pairs, score), `AgreementConfig` (`checker`, `threshold`, `low_confidence`, `dollar_dense`, `sample`; the sample is a hash of document and page, so it repeats) and `CheckedReader`, which reads the chosen subset with a second engine and keeps the first engine's text. `PageReadRecord` gains `agreement_score`, `disagrees` and `checked_with`; `review_reasons` gains `read_disagreement`. A flag says look, not which engine is wrong.
+- **Review fixes (+91 / -10 lines, 5 files; 5 tests).** A vision engine used only as the agreement checker now reports its budget (`DocumentAgent._vision_budgets`: a mode reports once it read a page, spent or refused) and gets a `meter_engines` row with zero pages and its spend, so the run health check warns when its budget runs out. `EngineConfig` refuses an `agreement.checker` equal to the default or to a `by_class` engine; one that resolves to the reading engine at run time (`auto`, a run's choice) is skipped with one warning per agent. The `dollar_dense` boundary (exactly N amounts is not over) is held by a test.
 - Not built: `routes:` and cost-aware routing, the high-resolution re-read of disagreeing pages, refusal reason codes (a provider's refusal arrives as a page failure with its message). No live provider call was made; every test uses fakes. Tests: `tests/tools/documents/test_vision_pdf_and_agreement.py`.
 
 ### PDF content part and the `supports_pdf` card flag (+209 / -17 lines, 10 files; 12 tests)
