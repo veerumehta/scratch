@@ -27,7 +27,7 @@
 # cap stopped it before every slice was reviewed: that is not a PASS, and the slices left out are
 # named. Exits 2 for a bad setting, or for an engine whose cost it cannot measure (below).
 #
-# SPEND. `REVIEW_MAX_USD` (default 25, the user's standing authorization per review: see the spend
+# SPEND. `REVIEW_MAX_USD` (default 35, the user's standing authorization per review: see the spend
 # note) caps what one run may spend. Slices run in waves of `REVIEW_PARALLEL` (default 8, so all at
 # once). Before anything is spent each slice is estimated (its lines times `REVIEW_USD_PER_LINE`,
 # default 0.0008); an estimated total over the cap stops the run with exit 3 and nothing spent. Each
@@ -62,7 +62,7 @@ case "$REVIEW_ENGINE" in
     *) echo "  ! REVIEW_ENGINE must be claude or codex, not '$REVIEW_ENGINE'"; exit 2 ;;
 esac
 # The most one run may spend on the reviewer, in USD; see SPEND above. One named setting, not a literal below.
-MAX_USD="${REVIEW_MAX_USD:-25}"
+MAX_USD="${REVIEW_MAX_USD:-35}"
 # Slices run in waves of this many at once; every slice is bounded by its own budget, so the waves cannot overspend.
 PARALLEL="${REVIEW_PARALLEL:-8}"
 # What one diff line costs the reviewer, in USD: about 3 USD for a 4000-line slice in past runs. A slice's
@@ -842,7 +842,7 @@ rm -f "$slice_dir/.one.diff"
 total=$slice
 # Bounded, so one enormous push cannot spawn an unbounded number of reviews. Slices beyond the cap
 # are named rather than passed over in silence.
-MAX_SLICES="${REVIEW_MAX_SLICES:-8}"
+MAX_SLICES="${REVIEW_MAX_SLICES:-10}"
 to_review=$total
 if [[ "$total" -gt "$MAX_SLICES" ]]; then
     to_review=$MAX_SLICES

@@ -36,6 +36,9 @@
 set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
+# A hook run from a linked worktree is handed GIT_DIR and friends; a test that makes its own scratch directory and asks git
+# about it ("is this a repository?") would otherwise be answered by this one. The throwaway-worktree branch below clears the same.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 
 # The suite run prints each failing test's id as it fails (scripts/local/prepush_failures.py),
 # besides the -rfs summary at the end.
