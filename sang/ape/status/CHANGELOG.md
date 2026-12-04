@@ -6,14 +6,6 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 - Version bump on branch `v283`, off the 2.8.2 squash: SDK 2.8.3, Plato 0.4.3, `jazzx_plato_client` and `js/plato-client` 0.4.3 (the README line, the package version constants, the client lock files and the served spec's version); the drift tests hold.
 
-### Flowable launcher gaps: per-call process type, no key or definition id, caller delete reason (+204 / -33 lines, 3 files; 12 tests)
-
-- `FlowableLauncher.start` / `start_and_wait`: `process_type` per call over the constructor's; `ref=None` omits `processDefinitionKey` (wrapper shape, type required). `start`: `definition_id` starts by `processDefinitionId` (runtime shape). A frozen `_Target` carries what a start names; naming nothing, both a key and an id, an id on the wrapper shape, or a type on the runtime shape raise `ValueError`.
-- Idempotency lookup and the per-key lock follow the target: key, definition id, or the business key alone when neither is named (documented).
-- `cancel(instance_id, *, reason=None)`: the caller's `deleteReason`, default `CANCEL_REASON`. State mapping unchanged: any reason not in `completed_delete_reasons` reads `failed`, so a caller's reason is a failure unless the host lists it.
-- The shared `ProcessLauncher` protocol is unchanged; Temporal and Conductor do not take the options and refuse with `TypeError`.
-- Tests: `tests/processes/flowable/test_flowable_start_target_and_cancel_reason.py` (11 fail on the old code). UPGRADING_2_8_3 section added.
-
 ### Scope round 1: audit, agreement signal, learned rejections by endpoint, PDF on native paths, step tree, card clean-up, judge aggregation (+559 / -168 lines over the bump, 43 files; full suite 16352 passed, 89 skipped, 16 xfailed)
 
 - **Rulings audited with the request's tenant.** `create_vocabulary_review_router` takes `audit_store_for(request)`; every audit site (decision, bulk decision, `auto-process`, placement, archive and unarchive) uses the request's store, and the merge route, which recorded nothing, now records one `publish` event per merged proposal. Plato passes `DbConfigAuditStore(db, tenant_id=...)`, so its routes are audited and the events carry the tenant. Closes `TODO(plato-review-routes-unaudited)` and `TODO(audit-event-tenant-unset)`. Test `tests/server/review/test_review_audit_store_for.py` (decision, bulk, auto-process, archive and merge land in the requesting tenant's store only).
@@ -29,6 +21,14 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 - `UPGRADING_2_8_3` added (README and the Plato guide's table list it).
 
 ## [2.8.2] - unreleased
+
+### Flowable launcher gaps: per-call process type, no key or definition id, caller delete reason (+214 / -33 lines, 3 files; 12 tests; on dev first, then cherry-picked into 2.8.3)
+
+- `FlowableLauncher.start` / `start_and_wait`: `process_type` per call over the constructor's; `ref=None` omits `processDefinitionKey` (wrapper shape, type required). `start`: `definition_id` starts by `processDefinitionId` (runtime shape). A frozen `_Target` carries what a start names; naming nothing, both a key and an id, an id on the wrapper shape, or a type on the runtime shape raise `ValueError`.
+- Idempotency lookup and the per-key lock follow the target (key or definition id); an idempotency key on a start that names neither is refused with `ValueError`, since a business key alone could match another definition's process.
+- `cancel(instance_id, *, reason=None)`: the caller's `deleteReason`, default `CANCEL_REASON`. State mapping unchanged: any reason not in `completed_delete_reasons` reads `failed`, so a caller's reason is a failure unless the host lists it.
+- The shared `ProcessLauncher` protocol is unchanged; Temporal and Conductor do not take the options and refuse with `TypeError`.
+- Tests: `tests/processes/flowable/test_flowable_start_target_and_cancel_reason.py` (11 fail on the old code). UPGRADING_2_8_3 section added.
 
 ### Last review notes: comment, doc and test-name edits (no behavior)
 
