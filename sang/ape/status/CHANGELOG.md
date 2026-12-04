@@ -4,6 +4,14 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Fifth review of the squash fixes: two low defects and notes, fixed on v282
+
+- **PDF size wording.** The cap is on the encoded size, so the constant is `MAX_PDF_ENCODED_BYTES` (32 MiB, a file of at most 24 MiB) and `UPGRADING_2_8_2` says a file of at most 24 MiB; no other guide or quickstart line states the limit.
+- **A failed agreement checker** still reads as "never selected" (`agreement` None, no review reason). A marker would touch `PageRead`, the page record, the review reasons and the engine meter, more than a couple of places, so the catch carries `TODO(agreement-checker-failure-signal)` and the log warning stays.
+- **`packs.html` upload-types copy** now throws on a non-OK read (so the next box asks again, as `shared.js` does) and null-checks the `-types` element; `test_upload_accept.py` pins both copies (the retry on the vocabulary and packs pages, and a box with no fine-print element); each pin fails when its line is removed.
+- **Bypass test.** The `anthropic_provider.py` entry has `TODO(anthropic-native-model-direct-client)` at the site and in the slug table like the Gemini and Fireworks ones.
+- **Long-context sweep** lists `claude-opus-4.8` (flat, current) with the other Claude rows.
+
 ### Fourth review of the squash fixes: four defects and the notes, fixed on v282
 
 - **Flex fallback kept the prompt only (high).** `OpenAIProvider.run`'s capacity fallback re-ran on the standard tier with `messages=None`, so a `run(messages=...)` call on a flex model repeated without its conversation. It now passes the caller's messages; `run_stream`'s fallback already did, and the two calls' other arguments were diffed (the same). Test: a three-turn conversation with a system prompt and `max_tokens` reaches the standard-tier call unchanged; it fails against the old code.
