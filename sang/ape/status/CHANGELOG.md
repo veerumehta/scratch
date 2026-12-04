@@ -4,6 +4,13 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Review round 1: the views of the real Knowledge Hub client pass the runtime protocol checks (+150 / -12 lines, 6 files; 6 tests, 5 fail on the old code)
+
+- `metered.strict()` and `metered.in_workspace(...)` over a real `KnowledgeHubClient` wrapped a view that forwards by `__getattr__`, so the metered class got only `in_workspace` and `isinstance(view, KnowledgeHubLike)` or a port failed (the conformance test passed only because the mock's `strict()` returns itself). Two changes: `StrictKnowledgeHubClient` and `WorkspaceKnowledgeHubClient` have a real method for every coroutine method of `KnowledgeHubClient` (same strict flag and workspace header per call; an attribute set on the client's instance is still read at call time), plus `strict` and `in_workspace`; and the metered class reads the port names a client has from the instance, one class per set of names.
+- This also closes the "plain HTTP client's strict view is not a `KnowledgeHubLike` at runtime" gap.
+- Assigning a port name that is not metered on a metered client (a test's fake `close`) is allowed and stored on the metered client, leaving the wrapped one alone; it raised `AttributeError` (read-only property).
+- Tests: `tests/contracts/test_kh_protocol_conformance.py` runs the isinstance assertions over the real client's `strict()`, `in_workspace()`, both orders of the two, and their metered wrappers (no transport is called); `tests/clients/test_kh_metering.py` covers the assignment. The 2.8.2 guide says what holds.
+
 ### Review round 1: a case-document upload kind (+16 / -8 lines, 5 files; 2 tests adjusted)
 
 - The Runs case-run start box offered the `document` kind, which leaves images out ("a run has no OCR provider" holds for extraction runs, not case runs). New kind `case_document` in `upload_kinds` (every type the document agent reads, images included), served at `info/upload-kinds` and used by that box. `POST /documents` still keeps any type; the kind is what pages offer.
