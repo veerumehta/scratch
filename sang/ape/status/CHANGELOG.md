@@ -2,6 +2,10 @@
 
 All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
+## [2.8.3] - unreleased
+
+- Version bump on branch `v283`, off the 2.8.2 squash: SDK 2.8.3, Plato 0.4.3, `jazzx_plato_client` and `js/plato-client` 0.4.3 (the README line, the package version constants, the client lock files and the served spec's version); the drift tests hold.
+
 ## [2.8.2] - unreleased
 
 ### Last review notes: comment, doc and test-name edits (no behavior)
