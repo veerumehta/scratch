@@ -4,6 +4,10 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Last review notes: comment, doc and test-name edits (no behavior)
+
+- The gateway-bypass docstring says "except at the listed sites"; the rejected-params docstring names the runs that share the retry and says `InteractiveAgent` does not; the PDF cap comment says the 32 MiB cap approximates Anthropic's request limit; `TODO(anthropic-native-model-direct-client)` names `AnthropicProvider` built directly as well; the long-context comment says the deprecated Gemini rows are swept below; the run-finish audit test is named for the context's audit store; the two Plato-route tests (the info route's upload kinds, the pack routes' non-zip 415) moved from `tests/server/plumbing/` to `tests/plato/api/test_upload_kinds_routes.py`.
+
 ### Seventh review of the squash fixes: one defect, one symmetry and notes, plus `gpt-5.4-mini` signed
 
 - **`gpt-5.4-mini` signed (the owner's edit).** The card gains a provenance block: the pricing page, `reviewed_by` Veeru, `reviewed_on` 2026-12-03, a note that standard (0.75 / 0.075 / 4.50) and flex (0.375 / 0.0375 / 2.25, the `flex` flag's half rates) match the page read that day and PDF input was checked live (70 pages read correctly). The page also lists a fast tier at 1.50 / 0.15 / 9.00 that the card does not carry: the pricing format (`ModelPricing`: input, output, cached input, cache write, long context, flex) has no field for it, and none was added. `retrieved` is the date 2026-12-03, not a timestamp: the time of that read is not known and the review date may not precede it. The `ModelCard` comment and `UPGRADING_2_8_2` say both PDF cards are signed 2026-12-03.
