@@ -4,6 +4,14 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Third review of the squash fixes: one defect and four notes, fixed on v282
+
+- **Agreement check keeps the sign.** `_normal` in `tools/documents/pages/agreement.py` (sonnet-docs' file, edited with that session idle) kept digits and the point only, so `(1,200)` and `-1,200` agreed with `1,200`. A leading `-` (also after `$`) or parentheses now make the value negative, and zero stays unsigned; `10-20` and dates still split into positive numbers (a hyphen after a word character is not a sign). A parenthesized marker such as `(5)` now reads as `-5` in both engines, so it only disagrees when one engine drops the parentheses. Tests: signed forms are one value, a flip disagrees, `-1,200` against `(1,200)` agree; fails against the old normalizer.
+- **Merge of an automatic row with no recorded decider** no longer makes the merger its `decided_by`: it stays empty and the merger is named in the history note only. Test over the in-process store.
+- **`pyproject.toml`**: the mlflow comment block says what is true (what japes touches, that the gateway flaws are not reachable, that the floor is what the reachable advisories need); the lock is unchanged (`poetry check --lock`).
+- **Python client tests** for `preview_draft_adoption_upload` and `adopt_into_draft_upload` in `tests/plato_client/` (multipart file, mapping as JSON text, edition, each only when given, the route).
+- `test_anthropic_reasoning_effort.py` comment no longer calls `claude-sonnet-4-6` the provider default.
+
 ### Second review of the squash fixes: three defects and a note, fixed on v282
 
 - **One drop-and-retry for the agent tier.** `run_dropping_rejected(call, settings, model)` in `llm/rejected_params.py` repeats a call after dropping the sampling setting a 400 names and remembering the model; the adapter's single-message path and `ReasoningAgent.run` (which the evaluator, reasoner, verifier, narrator and investigator reach) both use it, replacing the inline loop. `InteractiveAgent` builds per-skill settings with its own temperature guard and runs under `run_with_recovery`; the guard now also honors what was learned, and it does not retry a 400 (left, and said in the guide). The tool-loop adapter path never sends the agent attribute. Test: the reasoning agent's call fails against the old code.
