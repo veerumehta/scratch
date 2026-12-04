@@ -52,3 +52,7 @@ plato/api/demos.py :: demo-409-two-meanings
 - `tests/jazzx_plato_client/test_from_env.py :: new-folder-beside-existing-area` -- `tests/jazzx_plato_client/` is where the client's tests already live (the guidance client test moved there in 2.8.0, named for the package under test); `tests/plato_client/` holds the older ones and moving them is a separate cleanup, so the new file joins the folder named for the package.
 - `jazzx_plato_client/jazzx_plato_client/client.py :: gateway-path-equal-prefix` -- stripping a base URL's trailing prefix is the point of the change (every route sent the prefix twice and answered 404); a gateway whose own path equals the prefix is reached with `prefix="/api/v1/api/v1"` or by a base URL that does not end with it, and the guide says the base URL is the host (and any gateway path) without the prefix.
 - `tests/jazzx_plato_client/test_from_env.py :: new-folder-beside-existing-area` (again) -- weighed in 2.8.1: `tests/jazzx_plato_client/` is the folder named for the package under test and already holds the guidance client test; moving the older `tests/plato_client/` files is a separate cleanup.
+
+## 2.8.2
+
+- `plato/static/packs.html :: upload-types-helper-copied` -- `packs.html` is a self-contained page that does not inline `shared.js`, so it carries its own copy of the upload-types helper; `tests/plato/static/test_upload_accept.py` pins both copies to the same behavior. Blast radius: page code only.
