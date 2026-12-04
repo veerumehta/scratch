@@ -4,6 +4,10 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Review round 1: the gateway-bypass scan sees a client built under an import alias (+45 / -9 lines, 1 file; 9 cases)
+
+- The scan matched a call by the name its text ends in, so `from openai import AsyncOpenAI as Client; Client()` or `from google import genai as g; g.Client()` slipped through. It now resolves import aliases (`import x as y`, `from x import Y as Z`) before matching; a docstring states what it still cannot see (a client reached through `getattr` or a name held in a variable). A parametrized test checks the alias, attribute, genai, comment, string and unrelated `httpx.Client` spellings.
+
 ### Review round 1: the 2.8.2 guide states the flex rule change and the audit actor type (docs only)
 
 - The flex capacity fallback now follows whether the request went out on flex, not the provider's tier. Narrowed: a `cost_optimized` provider on a model without flex support that gets a 429 mentioning quota or capacity is no longer re-run on standard. Widened: the text "does not have sufficient resources" on a flex request falls back without a 429 in it.
