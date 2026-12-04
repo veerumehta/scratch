@@ -4,6 +4,13 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Second review of the squash fixes: three defects and a note, fixed on v282
+
+- **One drop-and-retry for the agent tier.** `run_dropping_rejected(call, settings, model)` in `llm/rejected_params.py` repeats a call after dropping the sampling setting a 400 names and remembering the model; the adapter's single-message path and `ReasoningAgent.run` (which the evaluator, reasoner, verifier, narrator and investigator reach) both use it, replacing the inline loop. `InteractiveAgent` builds per-skill settings with its own temperature guard and runs under `run_with_recovery`; the guard now also honors what was learned, and it does not retry a 400 (left, and said in the guide). The tool-loop adapter path never sends the agent attribute. Test: the reasoning agent's call fails against the old code.
+- **Merge decider.** Only an automatic row keeps its automatic decider through a merge; a row a person decided, merged by another person, records the merging person as `decided_by` as 2.8.1 did. The test for that case asserts `decided_by` and the history entry's `by`; the automatic case is kept.
+- **One key for the learned memory.** `rejected_params` normalizes the key itself (`flex_` stripped, as the LLM tier already sent it), so a refusal learned under `flex_gpt-7-preview` applies to `gpt-7-preview` and the reverse. Test with a `flex_` name through the shared helpers and `apply_temperature` (fails against the old keying).
+- **Guide.** The OpenAI entry in `UPGRADING_2_8_2` says the agent tier retries and that `apply_temperature` drops a learned parameter.
+
 ### Review of the squash: six defects and the notes, fixed on v282
 
 - **Flowable launcher.** A lent `client=` together with `headers_provider=` or `transport=` raised nothing and dropped both, so requests went out without identity; it now raises `ValueError` (the lent client carries its own transport and headers, identity goes through `with_headers`). `decision_document(key, "")` treated the empty id as pinned and never listed; an empty id is now unpinned. Two tests (the first fails against the old code on both). The `test_flowable_*.py` files (ten, two of them older) moved to `tests/processes/flowable/`, which fits the placement rule: the cluster is ten files of one subject.
