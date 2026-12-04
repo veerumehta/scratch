@@ -4,6 +4,11 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Review round 1: the 2.8.2 guide states the flex rule change and the audit actor type (docs only)
+
+- The flex capacity fallback now follows whether the request went out on flex, not the provider's tier. Narrowed: a `cost_optimized` provider on a model without flex support that gets a 429 mentioning quota or capacity is no longer re-run on standard. Widened: the text "does not have sufficient resources" on a flex request falls back without a 429 in it.
+- Vocabulary ruling audit events record `actor_type` `service` for a `service:` actor (they carried the model default `user`), so a reader filtering `actor_type == "user"` stops seeing a run's end decisions (`service:auto-process`). Also stated: a view of the Flowable launcher never closes the shared pool.
+
 ### Review round 1: a `with_headers` view no longer closes the shared pool (+37 / -3 lines, 3 files; 1 test, fails on the old code)
 
 - Closing a `with_headers` view closed the pooled client the launcher and every other view share, so a call another caller had in flight got a `RuntimeError` ("Cannot send a request, as the client has been closed"), which is not an engine error and so escaped a read whose contract is "a failure is an error result". A view never owns the client now: its `aclose` (and `async with view`) does nothing; only the launcher that built the pool closes it. `with_headers` and `docs/PROCESSES.md` say so.
