@@ -4,6 +4,12 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Review round 1: test placement and two cleanups (tests only)
+
+- Moved with `git mv`: `test_kernel_client_generated_client.py` to `tests/clients/`; `test_flex_capacity_fallback.py` and `test_openai_learned_rejections.py` to `tests/llm/providers/`.
+- `test_long_context_pricing.py`: the model swap left `claude-sonnet-4.6` twice and `gemini-3.1-pro-preview` three times in the parametrized lists (one case run repeatedly); each is listed once.
+- `test_run_finish_audit.py`: the source constant is read directly, with no `getattr` fallback.
+
 ### Review round 1: the gateway-bypass scan sees a client built under an import alias (+45 / -9 lines, 1 file; 9 cases)
 
 - The scan matched a call by the name its text ends in, so `from openai import AsyncOpenAI as Client; Client()` or `from google import genai as g; g.Client()` slipped through. It now resolves import aliases (`import x as y`, `from x import Y as Z`) before matching; a docstring states what it still cannot see (a client reached through `getattr` or a name held in a variable). A parametrized test checks the alias, attribute, genai, comment, string and unrelated `httpx.Client` spellings.
