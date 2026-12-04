@@ -4,6 +4,11 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Review round 1: a `with_headers` view no longer closes the shared pool (+37 / -3 lines, 3 files; 1 test, fails on the old code)
+
+- Closing a `with_headers` view closed the pooled client the launcher and every other view share, so a call another caller had in flight got a `RuntimeError` ("Cannot send a request, as the client has been closed"), which is not an engine error and so escaped a read whose contract is "a failure is an error result". A view never owns the client now: its `aclose` (and `async with view`) does nothing; only the launcher that built the pool closes it. `with_headers` and `docs/PROCESSES.md` say so.
+- Test: a call in flight on one view while another view is closed and a third leaves `async with`; the call completes, the client stays open, and the owner's `aclose` closes it.
+
 ### Review round 1: the views of the real Knowledge Hub client pass the runtime protocol checks (+150 / -12 lines, 6 files; 6 tests, 5 fail on the old code)
 
 - `metered.strict()` and `metered.in_workspace(...)` over a real `KnowledgeHubClient` wrapped a view that forwards by `__getattr__`, so the metered class got only `in_workspace` and `isinstance(view, KnowledgeHubLike)` or a port failed (the conformance test passed only because the mock's `strict()` returns itself). Two changes: `StrictKnowledgeHubClient` and `WorkspaceKnowledgeHubClient` have a real method for every coroutine method of `KnowledgeHubClient` (same strict flag and workspace header per call; an attribute set on the client's instance is still read at call time), plus `strict` and `in_workspace`; and the metered class reads the port names a client has from the instance, one class per set of names.
