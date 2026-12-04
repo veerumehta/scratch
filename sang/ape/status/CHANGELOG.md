@@ -4,6 +4,15 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Seventh review of the squash fixes: one defect, one symmetry and notes, plus `gpt-5.4-mini` signed
+
+- **`gpt-5.4-mini` signed (the owner's edit).** The card gains a provenance block: the pricing page, `reviewed_by` Veeru, `reviewed_on` 2026-12-03, a note that standard (0.75 / 0.075 / 4.50) and flex (0.375 / 0.0375 / 2.25, the `flex` flag's half rates) match the page read that day and PDF input was checked live (70 pages read correctly). The page also lists a fast tier at 1.50 / 0.15 / 9.00 that the card does not carry: the pricing format (`ModelPricing`: input, output, cached input, cache write, long context, flex) has no field for it, and none was added. `retrieved` is the date 2026-12-03, not a timestamp: the time of that read is not known and the review date may not precede it. The `ModelCard` comment and `UPGRADING_2_8_2` say both PDF cards are signed 2026-12-03.
+- **The local provider refuses a `PdfPart` (medium).** `_as_text` swapped a PDF for "[PDF omitted ...]" and sent the call, so the model answered without the document; it raises `UnsupportedContentError`, as the guide says. The only other such swap is the local provider's image note, which is named in the prompt and unchanged (a text-only model told an image was omitted). Test.
+- **One error-field reader.** `rejected_params.error_fields` (code and type from the attribute or the body) is used by the learned-rejection check and by the flex capacity check, replacing `_error_fields` in `openai.py`.
+- **Strict kept across a workspace switch.** `WorkspaceKnowledgeHubClient.in_workspace` returns a workspace view (strict when it is) instead of the plain wrapped view, so `client.in_workspace(a).strict().in_workspace(b)` stays strict. Test, fails against the old code.
+- **Guide wording:** only a `temperature` learned earlier is consulted up front by `apply_temperature` and `InteractiveAgent` (the other sampling parameters are dropped when a 400 names them); the flowable step-tree loop carries `TODO(flowable-step-tree-requests-unbounded)` (depth is bounded, the request count is not); the summary test no longer says a numeric start time is "read as sent" (it is read as no time).
+- Left for the reviewer: the unreadable-PDF guideline upload storing with 201.
+
 ### `gpt-6-luna` re-signed including `pdf` (the owner's edit)
 
 - `gpt-6-luna` keeps `reviewed_by` Veeru with `reviewed_on` 2026-12-03, and its provenance note says PDF input was checked live that day (direct synthetic checks, recall 100 percent, agreement 1.0). `gpt-5.4-mini` stays unsigned. The `ModelCard` comment and `UPGRADING_2_8_2` say so; `test_every_provider_default_has_a_signed_card` and the provenance date-shape tests pass unchanged.
