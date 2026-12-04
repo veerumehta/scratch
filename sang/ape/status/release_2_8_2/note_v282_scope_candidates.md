@@ -57,6 +57,5 @@ Plan: `plans/documents/plan_llm_pdf_reading_and_page_merge.md`. Owner decisions 
 ## From the 2.8.2 build (runtime)
 
 - The japes-plato gateway key must be created by the gateway admins and added to the `ai_gateway_api_keys` workspace variable in `terraform-azure-jaxi`. Plato still shares the reasoner key; the gateway identity is the virtual key per instance, service and environment.
-- `StrictKnowledgeHubClient` (the plain HTTP client's strict view) is not a `KnowledgeHubLike` at runtime.
 - The shared structured-output parser lowercases any one-word, letters-only string value (enum normalization), so a one-word free-text value such as a title comes back lowercased. Unconfirmed as a problem for a real consumer.
 - `gemini-omni-1.1-flash` and `gemini-omni-1.2-flash` rows are not added: their output rate depends on the modality (text and video differ), which one `output` rate cannot hold.
