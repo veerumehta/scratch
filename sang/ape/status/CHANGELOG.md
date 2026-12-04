@@ -22,13 +22,14 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
-### Flowable launcher gaps: per-call process type, no key or definition id, caller delete reason (+214 / -33 lines, 3 files; 12 tests; on dev first, then cherry-picked into 2.8.3)
+### Flowable launcher gaps: per-call process type, no key or definition id, caller delete reason (+267 / -38 lines, 4 files; 16 tests; on dev first, then cherry-picked into 2.8.3)
 
 - `FlowableLauncher.start` / `start_and_wait`: `process_type` per call over the constructor's; `ref=None` omits `processDefinitionKey` (wrapper shape, type required). `start`: `definition_id` starts by `processDefinitionId` (runtime shape). A frozen `_Target` carries what a start names; naming nothing, both a key and an id, an id on the wrapper shape, or a type on the runtime shape raise `ValueError`.
 - Idempotency lookup and the per-key lock follow the target (key or definition id); an idempotency key on a start that names neither is refused with `ValueError`, since a business key alone could match another definition's process.
 - `cancel(instance_id, *, reason=None)`: the caller's `deleteReason`, default `CANCEL_REASON`. State mapping unchanged: any reason not in `completed_delete_reasons` reads `failed`, so a caller's reason is a failure unless the host lists it.
 - The shared `ProcessLauncher` protocol is unchanged; Temporal and Conductor do not take the options and refuse with `TypeError`.
-- Tests: `tests/processes/flowable/test_flowable_start_target_and_cancel_reason.py` (11 fail on the old code). UPGRADING_2_8_3 section added.
+- A start refused with HTTP 200 and `success: false` is an error result (`error.details`, `error.code` or `message`) with the new `StartResult.error_code`; an HTTP error body with `error.code` fills it too; `start_and_wait` reads `success: false` as its error. 2.8.2 guide carries the caveats: `process_version` 400 on a real engine for a sibling, and a start without `userRoles` in the identity headers can be admin on the engine.
+- Tests: `tests/processes/flowable/test_flowable_start_target_and_cancel_reason.py` (15 fail on the old code). UPGRADING_2_8_3 section added.
 
 ### Last review notes: comment, doc and test-name edits (no behavior)
 
