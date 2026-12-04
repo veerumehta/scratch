@@ -4,6 +4,10 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### `gpt-6-luna` re-signed including `pdf` (the owner's edit)
+
+- `gpt-6-luna` keeps `reviewed_by` Veeru with `reviewed_on` 2026-12-03, and its provenance note says PDF input was checked live that day (direct synthetic checks, recall 100 percent, agreement 1.0). `gpt-5.4-mini` stays unsigned. The `ModelCard` comment and `UPGRADING_2_8_2` say so; `test_every_provider_default_has_a_signed_card` and the provenance date-shape tests pass unchanged.
+
 ### Sixth review of the squash fixes: five defects and notes, fixed on v282
 
 - **A refused sampling param is learned only when the model does not take it (high).** `rejected_sampling_param` now requires the 400's `code` (the SDK attribute or the body's) to be `unsupported_value` or `unsupported_parameter`, the codes OpenAI returns for a model that does not take a param; a value outside the range (`decimal_above_max_value` for `temperature=2.5`) surfaces to the caller and learns nothing, where it had been dropped, retried and remembered for every caller of that model. There was no earlier predicate to reuse (the LLM tier had no such retry before this release). A gateway error with no code is now raised, not retried. Tests: out of range raises and learns nothing, a body-only code counts, the earlier refusal tests carry the code; the first two fail against the old check.
