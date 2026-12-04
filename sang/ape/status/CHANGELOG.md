@@ -4,6 +4,11 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
+### Review round 2: two test fixes (tests only)
+
+- `test_long_context_pricing.py`: the dedupe had dropped the tiers of the deprecated `gemini-3-pro` and `gemini-2.5-pro` rows from the sweep; each row with a tier is swept once again (they price calls already made), and the alias test compares `gemini-3-pro-preview` with its real target `gemini-3-pro`.
+- `test_gateway_bypass.py`: the scan binds every name an import brings in, not only the `as` ones, so `from google.genai import Client` then `Client()` is seen as `genai.Client` and `from httpx import Client` is not a provider client; two cases added, the genai one fails on the previous matcher.
+
 ### Review round 1: test placement and two cleanups (tests only)
 
 - Moved with `git mv`: `test_kernel_client_generated_client.py` to `tests/clients/`; `test_flex_capacity_fallback.py` and `test_openai_learned_rejections.py` to `tests/llm/providers/`.
@@ -119,6 +124,7 @@ Ten additive commits of the cloud branch, picked clean (no conflicts) and squash
 - **One vision budget per mode.** The agent holds a `VisionBudget` for each of `vision` and `vision:pdf` under the same `vision_budget_usd`; `DocumentResult.vision_pdf_budget` carries the second, `meter_engines` gives each engine row its own spend, and the run health check reports either budget spent.
 - **Number agreement (off unless `engine.agreement` is set).** `pages/agreement.py`: `numbers_in`, `compare_numbers` -> `PageAgreement` (only in a or b, changed pairs, score), `AgreementConfig` (`checker`, `threshold`, `low_confidence`, `dollar_dense`, `sample`; the sample is a hash of document and page, so it repeats) and `CheckedReader`, which reads the chosen subset with a second engine and keeps the first engine's text. `PageReadRecord` gains `agreement_score`, `disagrees` and `checked_with`; `review_reasons` gains `read_disagreement`. A flag says look, not which engine is wrong.
 - **Review fixes (+91 / -10 lines, 5 files; 5 tests).** A vision engine used only as the agreement checker now reports its budget (`DocumentAgent._vision_budgets`: a mode reports once it read a page, spent or refused) and gets a `meter_engines` row with zero pages and its spend, so the run health check warns when its budget runs out. `EngineConfig` refuses an `agreement.checker` equal to the default or to a `by_class` engine; one that resolves to the reading engine at run time (`auto`, a run's choice) is skipped with one warning per agent. The `dollar_dense` boundary (exactly N amounts is not over) is held by a test.
+- **Engines compared as they read (+56 / -9 lines, 3 files; 2 tests).** `same_engine`: DocIntel with no model named is the same engine as DocIntel naming the configured one (`resolve_di_model`, so the `AZURE_DOCUMENT_INTELLIGENCE_MODEL_ID` env counts). `EngineConfig` uses it to refuse a fallback or an agreement checker equal to the default (and a checker equal to a `by_class` engine, which would mean a mis-set class, since the other classes would still be checked), `fallback_engine` and the agent's checker skip use it at run time. Before, `docintel` against `docintel:prebuilt-layout` passed and every sampled page was read twice by one model.
 - Not built: `routes:` and cost-aware routing, the high-resolution re-read of disagreeing pages, refusal reason codes (a provider's refusal arrives as a page failure with its message). No live provider call was made; every test uses fakes. Tests: `tests/tools/documents/test_vision_pdf_and_agreement.py`.
 
 ### PDF content part and the `supports_pdf` card flag (+209 / -17 lines, 10 files; 12 tests)
