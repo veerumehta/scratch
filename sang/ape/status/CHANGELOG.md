@@ -22,14 +22,19 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 ## [2.8.2] - unreleased
 
-### Flowable launcher gaps: per-call process type, no key or definition id, caller delete reason (+267 / -38 lines, 4 files; 16 tests; on dev first, then cherry-picked into 2.8.3)
+### SDK adoption gaps from eval-service, one commit over dev (+1235 / -120 lines, 29 files; 100 tests; on dev first, then cherry-picked into 2.8.3)
 
-- `FlowableLauncher.start` / `start_and_wait`: `process_type` per call over the constructor's; `ref=None` omits `processDefinitionKey` (wrapper shape, type required). `start`: `definition_id` starts by `processDefinitionId` (runtime shape). A frozen `_Target` carries what a start names; naming nothing, both a key and an id, an id on the wrapper shape, or a type on the runtime shape raise `ValueError`.
-- Idempotency lookup and the per-key lock follow the target (key or definition id); an idempotency key on a start that names neither is refused with `ValueError`, since a business key alone could match another definition's process.
-- `cancel(instance_id, *, reason=None)`: the caller's `deleteReason`, default `CANCEL_REASON`. State mapping unchanged: any reason not in `completed_delete_reasons` reads `failed`, so a caller's reason is a failure unless the host lists it.
-- The shared `ProcessLauncher` protocol is unchanged; Temporal and Conductor do not take the options and refuse with `TypeError`.
-- A start refused with HTTP 200 and `success: false` is an error result (`error.details`, `error.code` or `message`) with the new `StartResult.error_code`; an HTTP error body with `error.code` fills it too; `start_and_wait` reads `success: false` as its error. 2.8.2 guide carries the caveats: `process_version` 400 on a real engine for a sibling, and a start without `userRoles` in the identity headers can be admin on the engine.
-- Tests: `tests/processes/flowable/test_flowable_start_target_and_cancel_reason.py` (15 fail on the old code). UPGRADING_2_8_3 section added.
+- Flowable launcher: `process_type` per call; `ref=None` omits `processDefinitionKey` (wrapper shape, type required); `definition_id` starts by `processDefinitionId` (runtime shape); `cancel(reason=)`; a frozen `_Target`; naming nothing, both, an id on the wrapper shape or a type on the runtime shape raise `ValueError`. Idempotency lookup and lock follow the target (key or id); an idempotency key on a start naming neither is refused (a business key alone could match another definition's process). State mapping unchanged: a caller's reason reads FAILED unless the host lists it in `completed_delete_reasons`. Protocol unchanged; Temporal and Conductor refuse the options with `TypeError`.
+- Start rejection: HTTP 200 with `success: false` is an error result (`error.details`, `error.code` or `message`) with new `StartResult.error_code`, also filled from an HTTP error body; `start_and_wait` reads `success: false`. Guide caveats: `process_version` 400 on a real engine for a sibling; a start without `userRoles` can be admin on the engine.
+- Embeddings: `OpenAIEmbeddingAdapter(timeout=)`, `aclose()` on the adapter (own client only) and on `EmbeddingService`.
+- `extract_json` decodes the first object with `raw_decode` from the first brace.
+- `identity.encode_security_context`, used by the authority principal and the inbound header capture (the SDK's two hand encoders).
+- `KnowledgeHubClient.with_headers` (a `HeadersKnowledgeHubClient` view; `WorkspaceKnowledgeHubClient` is now a subclass), in `LifecyclePort`, the meter's view set and the mock. Kernel already takes `request_headers=` per call: no gap.
+- `retry_async(jitter=, draw=)`, `retry_sync`, `jittered`, shared `_retry_delay`.
+- `iter_entities` and `iter_documents` (and the mock's) raise `KnowledgeHubRequestError` on any non-2xx page; `read_triples` pages through `iter_entities`. `read_entities` and `list_documents` stay tolerant on purpose (the fabric stores read `[]` as not found; six callers of `read_entities`, one scanning loop in `canonical/store/core.py` could move to the iterator later).
+- Chat `"provider/model"`: `split_chat_model`, `resolve_chat_target`, `canonical_provider` in `model_identity`; `LLMManager.run` and `run_stream` and `AgentExecutionService.run` and `run_stream` use them (the tool path passes the model as written). Prefixes openai, anthropic, gemini, local, ollama (as local); named-unserved ones are refused with the reason; fireworks with no provider says where it runs; a fireworks id with an explicit provider is left as before. Provider names are lowercased once at the entry, constructor default and fallback, and task routing. `response_format=json_object` reaches the OpenAI provider's request; Anthropic and Gemini do not read it.
+- `docs/ADOPTING_THE_SDK.md` (README and the Plato guide's table list it); 2.8.2 upgrade guide sections.
+- Tests: new files under `tests/clients`, `tests/concurrency`, `tests/llm`, `tests/llm/embeddings`, `tests/processes/flowable` and `tests/test_encode_security_context.py`; the old-code failures checked for the Flowable, chat-spec, extract_json and pager tests.
 
 ### Last review notes: comment, doc and test-name edits (no behavior)
 
