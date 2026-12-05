@@ -58,6 +58,17 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 - **Round 2.** A drain whose run does not settle in time is canceled by `settle_runs`, and the case runner then finished it `ABORTED`, overwriting `DRAIN` while `stop_requested` stayed set, so it read canceled. `CaseRunner.execute` now finishes a run cut down at shutdown with the stop reason it was already asked for (the drain, or a caller's cancel), `ABORTED` only when none was set; the chat coordinator and `ResilientRunner` keep overwriting with `ABORTED` (a shipped test pins that for chat turns, and the conductor reads case runs only). Test drives `CaseRunner.drain` and cancels the task as production does, for both stops (fails on the old code). The Flowable cache key uses `default_request_headers` when the launcher has no `headers_provider`, as the client does, so default-identity callers no longer share an entry; test with two propagated identities and no provider (fails on the old code).
 - `temporal.py` `_ENDED_UNHAPPY` comment says what is true; `UPGRADING_2_8_3` gains the `LEARNED_REJECTIONS` key change (`str` to `(endpoint, model)`) and the updated cache, drain and extras lines.
 
+### Review round 1 of R1 to R9: five defects and two notes fixed in the owning commits (about +220 / -75 lines, 11 files; 12 tests)
+
+- Holdout leak: `build_evidence` no longer sends an earlier step's `reason` (a dropped step's reason names the broken target, which can be a holdout document); a tried step carries its diagnosis, changes and the `fixed` and `broken` targets of training documents only.
+- `model` on `POST .../refinements` now reaches `run_refinement_job`, which builds the extractor and the repair ask with it.
+- The refinement reads as the pack's run does: `make_runner(documents, settings=, components_for=)` takes the pack's components (built by `ProseSettings.components`: `segment_chars`, `memory`, model), so the verdict is on the pipeline the pack runs. The memory block is built from rows that cite no holdout document.
+- `active_rows(store, pack_id)` leaves out the rows of an archived run; the refinement and `decided_memory` (every vocabulary run with `memory: true`) use it.
+- `estimate_refinement(documents, request, segment_chars=)` counts units (the pack's segmenter) and `DEFAULT_PATCH_ATTEMPTS` repair asks per iteration; `PolicyExtractionService.refinement_estimate` supplies the pack's `segment_chars`; `scripts/refine_smoke.py` follows.
+- `memory_block`: never longer than `memory_chars` (the trailer's length is reserved), a title kept only with a line under it.
+- `review.bands` unreadable: left as defaults with `TODO(bands-error-swallowed)` (a `bands_error` field needs the client models and generated types).
+- Prompt digest pin, guide mention of `PROSE_REFINEMENT.md` and the route-gate fixture folded into R7 and R8.
+
 ### Refinement runs, K9 items D and E slice R7 (+1263 / -25 lines, 21 files; one commit; 33 tests)
 
 - `server/refinement.py` (new): `RefinementRequest` (`budget_usd` required, `run_ids`, `repeats`, `max_iterations`, `holdout_share`, `pass_share`, `extras_tolerance`, `seed`), `RefinementContext`, `run_refinement_job` (decided items, seeded document split, `make_runner` with no store, `make_scorer`, `make_proposer`, `run_refinement`; one `edit` proposal for the kept changes; a `no_change` stays a finding), `RefinementReport`, `RefinementStarted`, `RefinementView`, `estimate_refinement`, `refinement_bounds` (`JAPES_REFINEMENT_MAX_DOCUMENTS`, `JAPES_REFINEMENT_MAX_BYTES`, `JAPES_REFINE_MAX_TOKENS`).
