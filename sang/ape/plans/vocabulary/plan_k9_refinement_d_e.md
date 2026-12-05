@@ -141,3 +141,11 @@ Review cost: R1 to R3 are a new package with its own tests (one review round eac
 - Circularity: the scorer's gold is people's decisions; if people decided under a bad guidance text the loop reinforces it. The `reference` cause and the finding exist so the proposer can say so instead of editing text.
 - Prompt injection through a reviewer's note or an excerpt: notes and excerpts are fenced, cut and never placed as instructions (R4, R6 tests).
 - The new `edit` kind widens a union that exhaustive consumers match on (jaci, k9-ui mapping): listed in the guide and in the Plato spec diff.
+
+## 8. Follow-ups after R10 (not built; each needs an owner call)
+
+- A configurable "enough decisions" threshold: the queue summary reports `refinement.decided_since` and a screen decides what is enough; a pack-level `review.refine_after` would let Plato say it once for every client.
+- Order the missed targets in the evidence by state (never produced first), and drop `capped` ones the pack filed anyway.
+- A step hook in `run_refinement` so the step log lines and a poller see each step as it finishes (today they are written when the loop ends).
+- A run tracer for refinement runs (extraction runs emit none from the server today): one traced run per refinement with tags for pack, run id, stop reason and spent.
+- Pack-owned list of edit targets beyond guidance and document kinds, once a pack asks for it.
