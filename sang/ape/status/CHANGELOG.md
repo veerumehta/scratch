@@ -6,6 +6,12 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 - Version bump on branch `v283`, off the 2.8.2 squash: SDK 2.8.3, Plato 0.4.3, `jazzx_plato_client` and `js/plato-client` 0.4.3 (the README line, the package version constants, the client lock files and the served spec's version); the drift tests hold.
 
+### Outbound trace context: queue messages and the calls that sent none (+182 / -9 lines, 9 files)
+
+- `build_invocation` and `JapesQueueClient.enqueue_invocation` fill `header.tracking.traceparent` from the active span when none is given (new `identity.current_traceparent`, placed there because the layering contract keeps `models` and `clients` from importing `observability`); a caller's own wins; the caller's message is not mutated.
+- Family swept (every `httpx` client in `jazzx_sdk` read): the feedback sink (`_identity_headers` excluded trace), the user-directory read, the external adjudicator call and `discover_processes` (which sent no headers at all; it now uses `process_http_client`, so identity and trace) send `traceparent`. Left: the generated clients stay explicit (a host passes `default_request_headers`; a default would change which identity is forwarded), the webhook channel (a caller-configured third-party URL), model discovery and the LLM vendors, the response messages (they reuse the invocation's header, so they already carry its tracking).
+- `tests/clients/test_outbound_trace_context.py` (10 cases; 6 fail on the old code, the rest pin no-span and caller-wins), `UPGRADING_2_8_3` entry.
+
 ### Temporal: the caller's trace reaches the workflow (+169 / -2 lines, 5 files; live proof with `temporalio` 1.37.0 on a dev server)
 
 - Cause: `TemporalLauncher` put the trace headers only in gRPC `rpc_metadata`, which the server reads and the workflow never sees; against a worker running the library's `TracingInterceptor` the workflow's current span was invalid (trace id all zeros).
