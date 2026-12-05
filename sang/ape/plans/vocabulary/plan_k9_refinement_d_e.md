@@ -7,6 +7,11 @@ Source: `status/k9/K9_AUTOMATED_REFINEMENT_PROPOSAL.md` (items D and E), `status
 The plan author may read and update this section; implementers append one dated line per slice. Newest line last.
 
 - 2026-12-05 drafted; code not started; three OWNER decisions open (section 5).
+- 2026-12-05 R1-R4 built on v283 (refine core, loop, prose binding); the prose adapter lives in `evaluation/refine/prose.py` because `pipelines` may not import `evaluation`; prompt overrides are not offered as editable texts (templates with placeholders).
+- 2026-12-05 R5 built: `edit` kind, `evaluation/refine/{edit,merge}.py` (local `DraftFiles` protocol: `evaluation` may not import `pack`), `merge-edits`, `PERSON_ONLY_KINDS` filter in `select_auto` with a test that fails without it. A refinement files one edit carrying every kept change (a later kept step composes on the earlier, so a per-step chain would lose the first on merge).
+- 2026-12-05 R6 built: `pipelines/document/prose_memory.py`; off by default (`memory: true`); digest on report, run and proposals.
+- 2026-12-05 R7 built: a `refinement` representation on the existing run record and service, `POST/GET .../refinements`, required `budget_usd` as loop budget and meter ceiling, `llm_ask` plus prompt `refine_prose/instructions`, clients, `review.bands` read by the summary only (the refinement spec keeps its own `pass_share`; bands are a label, not a pass rule).
+- 2026-12-05 R8 and R9 built: guide `docs/PROSE_REFINEMENT.md`, owner-run `scripts/refine_smoke.py` (no call without `--confirm-spend`, ceiling required), reuse-proof test.
 
 ## 0. What is already shipped (so D and E are the remainder)
 
@@ -35,7 +40,7 @@ Two facts the design depends on, read from `proposal_store._fold`: (a) a decided
 
 `jazzx_sdk/evaluation/refine/` (a subpackage: `evaluation/` is past 25 modules).
 
-- `RefineCause` (StrEnum): `wording` (the text told the model to do the wrong thing), `judgement` (the text is clear; the model misjudged), `reading` (the model did not see or find the evidence), `pipeline` (a step after the model dropped or merged wrongly), `reference` (the decided expectation itself looks wrong or needs its owner), `other`. Cel's six, renamed to generic words (`rule_wording`, `model_judgement`, `document_reading`, `merge_step`, `truth`, `other`).
+- `RefineCause` (StrEnum): `wording` (the text told the model to do the wrong thing), `judgment` (the text is clear; the model misjudged), `reading` (the model did not see or find the evidence), `pipeline` (a step after the model dropped or merged wrongly), `reference` (the decided expectation itself looks wrong or needs its owner), `other`. Cel's six, renamed to generic words (`rule_wording`, `model_judgement`, `document_reading`, `merge_step`, `truth`, `other`).
 - `RefineAnswer` (pydantic): `cause`, `diagnosis` (with quotes from the evidence), `decision` (`patch` | `no_change`), `changes: list[TextReplace]` (empty for `no_change`), `predicted_effect` (what must change and what must not), `fix_elsewhere` (for `no_change`: where the fix belongs), `owner_questions`. A validator refuses `patch` with no changes and `no_change` with changes.
 - `propose_edit(ask, texts, evidence) -> RefineProposal`: calls `request_patch` so the patch is test-applied and corrected once; a `no_change` answer is returned as is, never forced into a patch. `ask(feedback)` is the injected LLM call (sync or async), so tests script it and the host picks the model.
 - Evidence discipline, enforced in the evidence builder (2.3), not in the prompt: the proposer sees training cases only; the holdout is used only to score; the history of tried edits and their results is in the evidence so it does not repeat one; the evidence is stored verbatim with the proposal and its digest recorded.
