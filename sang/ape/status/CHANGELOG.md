@@ -6,6 +6,13 @@ All notable changes to JAPES (JazzX SDK) will be documented in this file.
 
 - Version bump on branch `v283`, off the 2.8.2 squash: SDK 2.8.3, Plato 0.4.3, `jazzx_plato_client` and `js/plato-client` 0.4.3 (the README line, the package version constants, the client lock files and the served spec's version); the drift tests hold.
 
+### Temporal: the caller's trace reaches the workflow (+169 / -2 lines, 5 files; live proof with `temporalio` 1.37.0 on a dev server)
+
+- Cause: `TemporalLauncher` put the trace headers only in gRPC `rpc_metadata`, which the server reads and the workflow never sees; against a worker running the library's `TracingInterceptor` the workflow's current span was invalid (trace id all zeros).
+- Fix: the client is connected with `TracingInterceptor()` when `temporalio.contrib.opentelemetry` imports (no new dependency; the `temporalio>=1.36.1` floor stays); `trace_context=False` leaves it out. The worker stays the host's: it adds the same interceptor.
+- Proof: `tests/processes/test_temporal_live_trace.py` (4 cases, `JAPES_TEMPORAL_LIVE=1`): the workflow sees the trace id of the span active at the start (failed on the old code with zeros); a signal handler stays in the workflow's trace with the signaller's span as a link (the library's design, so signals and cancels are not causal children); no span means no trace; without the interceptor the workflow sees none. Three unit cases pin the connect options with a stand-in. The live file `test_temporal_live.py` now expects `CANCELED` to read cancelled (it ran 27 passed on a dev server).
+- `PROCESSES.md` Trace bullet, `UPGRADING_2_8_3` entry.
+
 ### Cancelled and error-end process states (+305 / -20 lines, 10 files)
 
 - `ProcessState.CANCELLED` (terminal) and `ProcessState.ended_unhappily` (failed or cancelled). Flowable: no delete reason or a listed one is completed, `CANCEL_REASON` is cancelled, any other reason is failed; `classify_delete_reason` is the host's rule (a bad answer is an error result). Temporal `CANCELED` is cancelled, the other unhappy ends stay failed (its history `delete_reason` is set for both). Conductor: a run interrupted after a stop request is cancelled; `TurnRunStatus.CANCELLED` too; an expired wait or a shutdown stays failed (an addition to the plan: a running run that is stopped ends interrupted, not cancelled, so the plan's mapping would have read a caller's cancel as failed).
