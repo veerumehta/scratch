@@ -69,3 +69,4 @@ plato/api/demos.py :: demo-409-two-meanings
 ## 2.8.3
 
 - `jazzx_sdk/runs/case.py :: chat-and-resilient-runner-overwrite-aborted` -- the case runner keeps the stop reason it was already given on cancellation (a drain that does not settle reads failed, a caller cancel reads canceled); the chat coordinator and `ResilientRunner` still record ABORTED over it, because a test pins `aborted` for an unsettled chat drain and no process state reads those runs. Blast radius: run-store stop reasons for chat runs, no process state.
+- `jazzx_sdk/evaluation/refine/prose.py :: unaccounted-removal-ProseRun.explain` -- `ProseRun.explain` was a method of the unreleased refinement adapter (`prose.py` is not in `origin/plato`); `ProseRun.state` replaced it before any release, so no consumer holds it and no alias or guide line is owed. Blast radius: none outside this release.
